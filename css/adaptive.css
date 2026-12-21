@@ -302,3 +302,7 @@ html.m-enabled .m-in:not(.hero-title-inner){opacity:1;translate:none;scale:1}
 
 /* Keep every atmospheric overlay and seam inside the section that owns it. */
 main>section{position:relative;isolation:isolate}
+
+
+/* V5.7.2: keep the how-to content in normal flow; its decorative canvas is absolute. */
+#luat-choi>.wrap{position:relative!important;inset:auto!important;flex:none!important}
