@@ -91,7 +91,7 @@ let w=0,h=0,dpr=1,inView=true,raf=0,last=0,clock=0.12,px=0,py=0,tx=0,ty=0;
 let slowFrames=0,autoLite=false;
 const low=()=>economy()||autoLite;
 function resize(){
- const b=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,low()?.9:compact()?1.15:1.65);
+ const b=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,low()?.9:compact()?.9:1.65);
  w=b.width;h=b.height;
  const W=Math.max(1,Math.round(w*dpr)),H=Math.max(1,Math.round(h*dpr));
  if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
@@ -106,7 +106,7 @@ function path(t,s){
          y:h*.338+Math.sin(a)*ry+Math.sin(s*9+t*.84)*h*.026+py*.48};
 }
 function pts(t){
- const nodes=[],sz=scale(),N=low()?42:compact()?60:84;
+ const nodes=[],sz=scale(),N=low()?36:compact()?40:84;
  for(let i=0;i<=N;i++){
    const s=i/N,p=path(t,s),prev=path(t,s-.002),next=path(t,s+.002);
    const dx=prev.x-next.x,dy=prev.y-next.y,d=Math.hypot(dx,dy)||1;
@@ -228,7 +228,7 @@ function dragon(t){
 function paint(){ctx.clearRect(0,0,w,h);dragon(clock);}
 function animate(now){
  raf=0;if(!inView||paused()){last=0;return}
- const interval=low()?50:compact()?32:0;
+ const interval=low()||compact()?50:0;
  if(last&&now-last<interval-3){raf=requestAnimationFrame(animate);return}
  const delta=last?clamp((now-last)/1000,0,.12):0;last=now;clock+=delta;
  px+=(tx-px)*.055;py+=(ty-py)*.055;
