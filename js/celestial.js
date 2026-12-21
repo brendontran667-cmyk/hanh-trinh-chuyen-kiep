@@ -11,6 +11,8 @@ const tau=2*Math.PI, pi=Math.PI, clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const rand=(n)=>((Math.sin(n*128.31+9.5)*43758.5453)%1+1)%1;
 const sections=[...document.querySelectorAll('main>section')];
 const dark=['hero-v4','realm-section','final-scene','karma','chance','shop-section','closing'];
+// Let the single dragon canvas travel to the section currently entering the viewport.
+if('IntersectionObserver' in window){let active=hero;const flight=new IntersectionObserver(entries=>{const candidate=entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(candidate&&candidate.target!==active){active=candidate.target;active.prepend(canvas);canvas.classList.toggle('dragon-on-light',!dark.some(c=>active.classList.contains(c)));refresh() }},{threshold:[.12,.28,.48]});sections.forEach(s=>flight.observe(s));}
 function decorate(section,idx){
   if(section.dataset.celestialDecorated)return;section.dataset.celestialDecorated='true';
   const veil=document.createElement('div');veil.className='celestial-veil';veil.setAttribute('aria-hidden','true');section.prepend(veil);

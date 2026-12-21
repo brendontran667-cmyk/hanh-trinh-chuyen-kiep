@@ -1,0 +1,18 @@
+// Prototype rules. Public visitors can read published site content; only accounts
+// granted the custom claim {admin:true} in Firebase Auth can modify it.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() { return request.auth != null && request.auth.token.admin == true; }
+    match /public/site {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['price','salePrice','saleLabel','team','updatedAt'])
+        && request.resource.data.price is int && request.resource.data.price >= 0
+        && (!('salePrice' in request.resource.data) || request.resource.data.salePrice == null || (request.resource.data.salePrice is int && request.resource.data.salePrice >= 0))
+        && request.resource.data.team is list && request.resource.data.team.size() <= 30;
+      allow delete: if false;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

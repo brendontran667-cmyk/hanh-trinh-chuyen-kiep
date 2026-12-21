@@ -236,3 +236,9 @@ html.m-enabled .hero-v4 #hero-title .hero-title-inner {
 }
 html.m-paused .celestial-glints{display:none}
 @media(min-width:1101px){.feedback-nav{display:block}.top .links{gap:clamp(12px,1.65vw,25px)}}
+/* The one animated dragon follows the section currently in view. */
+main>section:has(>#celestial-dragon){position:relative;isolation:isolate;overflow:hidden}
+main>section:has(>#celestial-dragon)>:not(#celestial-dragon){position:relative;z-index:2}
+main>section:has(>#celestial-dragon)>.celestial-veil,main>section:has(>#celestial-dragon)>.celestial-glints{z-index:0}
+main>section:has(>#celestial-dragon)>.celestial-dragon{z-index:1;opacity:.35;transition:opacity .5s ease}
+main>section:has(>#celestial-dragon)>.celestial-dragon.dragon-on-light{opacity:.19;mix-blend-mode:multiply}

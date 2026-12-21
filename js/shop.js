@@ -14,7 +14,8 @@
   const external = section.querySelector('#shop-new-tab');
   const close = section.querySelector('#shop-close');
   const iframe = section.querySelector('#shop-form');
-  const price = 350000;
+  let price = Number(section.dataset.price) || 350000;
+  window.addEventListener('luan-hoi-config', event => { const next=Number(event.detail?.price); if(Number.isFinite(next)&&next>=0){price=next;section.dataset.price=String(next);update()} });
   const formatMoney = new Intl.NumberFormat('vi-VN');
   const base = new URL(action.href);
   let opened = false;
