@@ -4,7 +4,7 @@ Website mới được xây dựng độc lập từ thiết kế V4. HTML trìn
 
 - Public: index.html, css/reborn.css, js/reborn.js, js/firebase-public-v6.js
 - Admin: admin.html, css/admin-v6.css, js/admin-v6.js. Giữ Firebase Authentication custom claim admin, Firestore public/site, Storage team và config hiện có.
-- Mua hàng và góp ý: Google Forms hiện hữu, liên kết đặt hàng có số lượng điền sẵn. Miễn phí vận chuyển; COD/chuyển khoản sau xác nhận.
+- Mua hàng và góp ý: Google Forms hiện hữu, biểu mẫu nhúng khi mở, có liên kết dự phòng và số lượng điền sẵn. Miễn phí vận chuyển; COD/chuyển khoản sau xác nhận.
 - Nội dung luật: giữ nội dung hướng dẫn FINAL đang công bố; không tự thay đổi cân bằng game.
 - Kiểm tra: tests/layout-v6.cjs, Chromium và WebKit, 320–1920px. GitHub Pages deploy từ main.
 
