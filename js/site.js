@@ -110,7 +110,7 @@ function sceneFrame(){raf=0;if(paused||document.hidden)return;px+=(tx-px)*.16;py
 hero.addEventListener('pointermove',e=>{if(paused||!fine.matches||e.pointerType==='touch')return;const r=hero.getBoundingClientRect();tx=(e.clientX-r.left-r.width*.5)/r.width*16;ty=(e.clientY-r.top-r.height*.5)/r.height*12;requestScene()},{passive:true});
 hero.addEventListener('pointerleave',()=>{tx=ty=0;requestScene()});
 /* 3. Interactive hover tilt, spring press, tactile ripple. */
-const tiltEls=$$('.rnode,.catalog-card,.element,.chance-card,.action,.outcome,.condition,.point-item,.threshold-value,.fact');
+const tiltEls=$$('.action,.outcome,.condition,.point-item,.threshold-value,.fact');
 let tilted=null,tiltRAF=0,angleX=0,angleY=0;
 function resetTilt(){if(tilted){tilted.style.setProperty('--rx','0deg');tilted.style.setProperty('--ry','0deg');tilted.removeAttribute('data-tilting')}tilted=null;}
 tiltEls.forEach(el=>{el.dataset.tilt='';el.addEventListener('pointermove',e=>{if(paused||!fine.matches||e.pointerType==='touch')return;if(tilted&&tilted!==el)resetTilt();const r=el.getBoundingClientRect();if(!r.width||!r.height)return;tilted=el;angleX=Math.max(-4,Math.min(4,-(e.clientY-r.top-r.height/2)/r.height*7));angleY=Math.max(-4,Math.min(4,(e.clientX-r.left-r.width/2)/r.width*7));el.dataset.tilting='';if(!tiltRAF)tiltRAF=requestAnimationFrame(()=>{tiltRAF=0;if(tilted){tilted.style.setProperty('--rx',angleX.toFixed(2)+'deg');tilted.style.setProperty('--ry',angleY.toFixed(2)+'deg')}})},{passive:true});el.addEventListener('pointerleave',()=>{if(tilted===el)resetTilt()});});
@@ -132,10 +132,15 @@ function selectRealm(i,direction=0,initial=false){
  const next=(i+realms.length)%realms.length,prev=currentRealm,dir=direction||(next>=prev?1:-1);currentRealm=next;
  const r=realms[next],img=$('img',r),h=$('h3',r),d=$('p:not(.r-type)',r),type=$('.r-type',r),cost=$('.r-top span',r);
  realms.forEach((n,j)=>{n.classList.toggle('selected',j===next);n.setAttribute('aria-pressed',String(j===next))});
+ if(!initial&&next!==prev&&!paused&&!reduced.matches){
+  const parent=featureBg.parentElement;parent.querySelectorAll('.realm-ghost').forEach(n=>n.remove());
+  const ghost=featureBg.cloneNode();ghost.removeAttribute('alt');ghost.setAttribute('aria-hidden','true');ghost.className='realm-ghost';ghost.style.filter=getComputedStyle(featureBg).filter;ghost.style.opacity=getComputedStyle(featureBg).opacity;
+  parent.append(ghost);const fade=ghost.animate([{opacity:ghost.style.opacity},{opacity:0}],{duration:670,easing:EASE,fill:'forwards'});fade.finished.then(()=>ghost.remove(),()=>ghost.remove());
+ }
  featureCard.src=img.src;featureCard.alt=h.textContent;
  featureBg.src=next===0?initialRealmBg:next===4?$('.karma-art').src:next===6?$('.final-scene .art').src:img.src;featureBg.alt='Minh họa '+h.textContent;featureBg.classList.toggle('blurred',![0,4,6].includes(next));
  featureTitle.textContent=h.textContent;featureDesc.textContent=(type?type.textContent+' · ':'')+d.textContent;featureCost.textContent=next===0?'Cõi bắt đầu':cost.textContent+(next===6?' · Đại Giác Ngộ':' để đạt cõi');featureProgress.textContent=(next===6?'ĐÍCH ĐẾN':'CÕI '+String(next+1).padStart(2,'0'))+' / 07';feature.dataset.realm=next===6?'phat':String(next);feature.style.setProperty('--realm-ratio',((next+1)/realms.length*100)+'%');
- if(!initial&&next!==prev){play(featureBg,[{opacity:.12},{opacity:[0,4,6].includes(next)?.56:.36}],{duration:540});play(featureCard,[{opacity:.1,translate:(dir*24)+'px 8px',scale:'.91'},{opacity:1,translate:'0 0',scale:'1'}],{duration:560,easing:SPRING});[featureProgress,featureTitle,featureDesc,featureCost].forEach((n,j)=>kick(n,dir,440,j*52));play(r,[{scale:'.98'},{scale:'1.015',offset:.52},{scale:'1'}],{duration:420,easing:SPRING})}
+ if(!initial&&next!==prev){play(featureBg,[{opacity:.12},{opacity:[0,4,6].includes(next)?.56:.36}],{duration:540});play(featureCard,[{opacity:.1,translate:(dir*24)+'px 8px',scale:'.91'},{opacity:1,translate:'0 0',scale:'1'}],{duration:560,easing:SPRING});[featureProgress,featureTitle,featureDesc,featureCost].forEach((n,j)=>kick(n,dir,440,j*52));play(r,[{scale:'.98'},{scale:'1.015',offset:.52},{scale:'1'}],{duration:420,easing:SPRING});document.dispatchEvent(new CustomEvent('luanhoi:realm',{detail:{title:h.textContent}}))}
 }
 realms.forEach((r,i)=>{r.addEventListener('click',()=>selectRealm(i));r.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectRealm(i)}else if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();const dir=e.key==='ArrowRight'?1:-1;selectRealm(i+dir,dir);realms[currentRealm].focus()}})});
 $('.realm-prev').addEventListener('click',()=>selectRealm(currentRealm-1,-1));$('.realm-next').addEventListener('click',()=>selectRealm(currentRealm+1,1));selectRealm(0,0,true);
@@ -145,15 +150,15 @@ let lastFocus=null,modalGeneration=0,closing=false;
 function modalOpen(img,title,description,meta,full=false,draw=false){
  const ticket=++modalGeneration;closing=false;kill(dialog);
  if(!dialog.open){lastFocus=document.activeElement;dialog.dataset.phase='opening';dialog.showModal();root.classList.add('modal-open')}
- modalImg.src=img.src;modalImg.alt=title;modalTitle.textContent=title;modalText.textContent=description||'';modalMeta.textContent=meta||'Chi tiết thẻ';dialog.classList.toggle('modal-full',full);
+ modalImg.src=img.src;modalImg.alt=title;modalTitle.textContent=title;modalText.textContent=description||'';modalMeta.textContent=meta||'Chi tiết thẻ';dialog.classList.toggle('modal-full',full);document.dispatchEvent(new CustomEvent('luanhoi:modal',{detail:{title,draw,full}}));
  requestAnimationFrame(()=>{if(ticket!==modalGeneration)return;dialog.dataset.phase='open';});
  play(dialog,[{opacity:0,translate:'0 20px',scale:'.965'},{opacity:1,translate:'0 0',scale:'1'}],{duration:440});
- play(modalImg,draw?[{opacity:0,transform:'perspective(900px) rotateY(88deg) scale(.88)'},{opacity:1,transform:'perspective(900px) rotateY(-7deg) scale(1.025)',offset:.74},{opacity:1,transform:'perspective(900px) rotateY(0deg) scale(1)'}]:[{opacity:.25,translate:'0 10px',scale:'.92'},{opacity:1,translate:'0 0',scale:'1'}],{duration:draw?710:470,delay:draw?70:55,easing:draw?SOFT:EASE});
+ play(modalImg,draw?[{opacity:0,translate:'0 18px',scale:'.72',rotate:'-8deg'},{opacity:1,translate:'0 -3px',scale:'1.035',rotate:'2deg',offset:.73},{opacity:1,translate:'0 0',scale:'1',rotate:'0deg'}]:[{opacity:.25,translate:'0 10px',scale:'.92'},{opacity:1,translate:'0 0',scale:'1'}],{duration:draw?710:470,delay:draw?70:55,easing:draw?SOFT:EASE});
  [modalMeta,modalTitle,modalText,modalCloseBtn].forEach((n,i)=>kick(n,1,365,105+i*55));modalCloseBtn.focus({preventScroll:true})
 }
 async function modalClose(){if(!dialog.open||closing)return;closing=true;const ticket=++modalGeneration;dialog.dataset.phase='closing';const a=play(dialog,[{opacity:1,translate:'0 0',scale:'1'},{opacity:0,translate:'0 13px',scale:'.975'}],{duration:220,easing:SOFT});if(a)try{await a.finished}catch{}if(ticket===modalGeneration&&dialog.open)dialog.close()}
 modalCloseBtn.addEventListener('click',modalClose);dialog.addEventListener('click',e=>{if(e.target===dialog)modalClose()});dialog.addEventListener('cancel',e=>{e.preventDefault();modalClose()});dialog.addEventListener('close',()=>{root.classList.remove('modal-open');delete dialog.dataset.phase;closing=false;if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true})});
-function dataFromCard(n){const img=$('.card-img',n),title=$('h3',n)?.textContent||img.alt,desc=$('p',n)?.textContent||'',meta=(n.querySelector('.count,.tag,.chance-meta')?.textContent||'').trim(),price=$('.price',n)?.textContent||'';return{img,title,desc:desc+(price?'\n\n'+price:''),meta}}
+function dataFromCard(n){const img=$('.card-img',n),title=$('h3',n)?.textContent||img.alt,desc=$('p:not(.chance-meta)',n)?.textContent||'',meta=($$('.count span',n).map(x=>x.textContent).join(' · ')||n.querySelector('.tag,.chance-meta')?.textContent||'').trim(),price=$('.price',n)?.textContent||'';return{img,title,desc:desc+(price?'\n\n'+price:''),meta}}
 const gallery=$$('.catalog-card,.element,.chance-card');
 gallery.forEach(n=>{const open=()=>{const d=dataFromCard(n);modalOpen(d.img,d.title,d.desc,d.meta)};n.addEventListener('click',open);n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}})});
 $$('.hero-v4 .float-card,.product-visual .card-img,.token-grid img,.final-scene-card,.contents-visual img,.chance-feature img,.product-visual .box').forEach(img=>{
@@ -170,7 +175,7 @@ filters.forEach(btn=>btn.addEventListener('click',()=>{
 /* 8. Cơ Duyên: no change to the original weighted draw. */
 const chances=$$('.chance-card'),drawBtn=$('.chance-draw'),deck=$('.chance-feature');
 drawBtn.addEventListener('click',async()=>{
- if(drawBtn.disabled)return;drawBtn.disabled=true;drawBtn.setAttribute('aria-busy','true');deck.classList.add('m-shuffle');
+ if(drawBtn.disabled)return;drawBtn.disabled=true;drawBtn.setAttribute('aria-busy','true');deck.classList.add('m-shuffle');document.dispatchEvent(new CustomEvent('luanhoi:draw'));
  const weighted=chances.flatMap(c=>Array(Math.max(1,Number(c.dataset.count)||1)).fill(c));const picked=weighted[Math.floor(Math.random()*weighted.length)];
  if(!paused&&!reduced.matches)await wait(590);
  deck.classList.remove('m-shuffle');drawBtn.disabled=false;drawBtn.removeAttribute('aria-busy');const d=dataFromCard(picked);modalOpen(d.img,d.title,d.desc,'Cơ Duyên · Rút thử',false,true);
@@ -189,7 +194,7 @@ function renderSim(){
  if(!scoreReady||block!==oldBlock){stateImg.src=block?blockedSrc:winSrc;stateImg.alt=block?'A Tu La':'Phật'}
  announce(status,block?'Đại Giác Ngộ thất bại':'Đủ cơ hội giác ngộ');announce(help,block?'Đã đủ điểm cản: người thử trở về A Tu La.':'Còn thiếu '+(threshold-score)+' điểm để cản. Nếu không góp thêm, người thử thắng.');
  if(scoreReady&&(score!==oldScore||threshold!==oldThreshold)){roll(number,score>=oldScore?1:-1);kick(help,1,420)}
- if(scoreReady&&block!==oldBlock){play(stateImg,[{opacity:.2,scale:'.81',rotate:'-5deg'},{opacity:1,scale:'1.09',rotate:'2deg',offset:.62},{scale:'1',rotate:'0deg'}],{duration:670,easing:SPRING});kick(status,1,550,90);result.classList.remove('m-impact');void result.offsetWidth;result.classList.add('m-impact');setTimeout(()=>result.classList.remove('m-impact'),900)}
+ if(scoreReady&&block!==oldBlock){play(stateImg,[{opacity:.2,scale:'.81',rotate:'-5deg'},{opacity:1,scale:'1.09',rotate:'2deg',offset:.62},{scale:'1',rotate:'0deg'}],{duration:670,easing:SPRING});kick(status,1,550,90);result.classList.remove('m-impact');void result.offsetWidth;result.classList.add('m-impact');setTimeout(()=>result.classList.remove('m-impact'),900);document.dispatchEvent(new CustomEvent('luanhoi:result',{detail:{blocked:block}}))}
  oldBlock=block;oldScore=score;oldThreshold=threshold;scoreReady=true;
 }
 playerButtons.forEach(btn=>btn.addEventListener('click',()=>{players=Number(btn.dataset.players);renderSim()}));
