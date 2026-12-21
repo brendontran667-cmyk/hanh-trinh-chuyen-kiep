@@ -298,3 +298,7 @@ html.m-enabled .m-in:not(.hero-title-inner){opacity:1;translate:none;scale:1}
  .hero-v4 .hero-rings,.product-visual .halo{box-shadow:none}
  .action:hover,.condition:hover,.point-item:hover,.setup-item:hover,.turn-band:hover,.box-count:hover,.penalty:hover,.chip:hover{translate:none}
 }
+
+
+/* Keep every atmospheric overlay and seam inside the section that owns it. */
+main>section{position:relative;isolation:isolate}
