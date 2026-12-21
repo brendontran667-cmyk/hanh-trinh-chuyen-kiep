@@ -4,6 +4,7 @@
 const root=document.documentElement, $=(s,p=document)=>p.querySelector(s), $$=(s,p=document)=>Array.from(p.querySelectorAll(s));
 const q=matchMedia('(prefers-reduced-motion: reduce)'), fine=matchMedia('(hover:hover) and (pointer:fine)');
 const paused=()=>q.matches||root.classList.contains('m-paused')||document.hidden;
+const compact=()=>root.classList.contains('compact-motion'),economy=()=>root.classList.contains('economy-motion');
 const key=s=>(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').trim();
 const P={
  gold:{rgb:'245,206,119',form:'star',orbit:'sun',n:51,life:1650},
@@ -45,24 +46,27 @@ function decorateRing(cls){const n=document.createElement('div');n.className=cls
 /* The scenes have distinct, original artwork and low-cost ambient motifs. */
 const scenicSections=$$('main > section');
 const darkPassages=new Set(['hero-v4','realm-section','final-scene','karma','chance','closing','shop-section']);
-for(const section of scenicSections){
+function decorateScene(section){
+ if(section.dataset.mysticDecorated)return;section.dataset.mysticDecorated='true';
  const name=[...section.classList][0],dark=darkPassages.has(name);
  if(!['hero-v4','final-scene','closing'].includes(name)){const bg=document.createElement('div');bg.className='mystic-landscape';bg.setAttribute('aria-hidden','true');section.prepend(bg)}
  if(name!=='hero-v4'){const seam=document.createElement('div');seam.className='mystic-seam';seam.setAttribute('aria-hidden','true');section.prepend(seam)}
  if(name!=='closing')section.prepend(decorateRing('mystic-mandala'));
- if(dark){
+ if(dark&&!compact()&&!economy()){
   const layer=document.createElement('div');layer.className='mystic-mist';layer.setAttribute('aria-hidden','true');
   for(let i=0;i<13;i++){const p=document.createElement('i');p.style.setProperty('--x',rng(4,96)+'%');p.style.setProperty('--y',rng(10,90)+'%');p.style.setProperty('--s',rng(1.5,3.5)+'px');p.style.setProperty('--t',rng(7,14)+'s');p.style.setProperty('--d',rng(-10,0)+'s');layer.append(p)}
   section.prepend(layer)
  }
 }
 if('IntersectionObserver' in window){
+ const prepare=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){decorateScene(e.target);prepare.unobserve(e.target)}},{rootMargin:'240px 0px'});
+ scenicSections.forEach(s=>{if(s.classList.contains('hero-v4'))decorateScene(s);else prepare.observe(s)});
  const io=new IntersectionObserver(entries=>entries.forEach(e=>{
   e.target.classList.toggle('mystic-dormant',!e.isIntersecting);
   if(e.isIntersecting)e.target.classList.add('mystic-arrived')
  }),{threshold:0.005,rootMargin:'0px 0px 65px 0px'});
  scenicSections.forEach(s=>{s.classList.add('mystic-dormant');io.observe(s)});
-}else scenicSections.forEach(s=>s.classList.add('mystic-arrived'));
+}else scenicSections.forEach(s=>{decorateScene(s);s.classList.add('mystic-arrived')});
 for(const e of $$('.realm-feature,.conditions,.block-points,.karma-panel,.setup,.simulator,.product-visual,.contents-visual'))e.classList.add('ritual-frame');
 /* Add presentation plates without altering catalogue data or keyboard semantics. */
 const items=$$('.catalog-card,.element,.chance-card,.rnode');
@@ -78,18 +82,18 @@ for(const item of items){
 /* A single bounded effect field for hover/realm/simulator plus one in the native dialog.
    Each cast uses normalized coordinates to keep particles attached to the animated card. */
 class Field{
- constructor(canvas){this.el=canvas;this.ctx=canvas.getContext('2d',{alpha:true});this.raf=0;this.castData=null;this.w=0;this.h=0}
+ constructor(canvas){this.el=canvas;this.ctx=canvas.getContext('2d',{alpha:true});this.raf=0;this.castData=null;this.w=0;this.h=0;this.lastPaint=0}
  stop(){if(this.raf)cancelAnimationFrame(this.raf);this.raf=0;this.castData=null;if(this.ctx)this.ctx.clearRect(0,0,this.w,this.h)}
  cast(target,type,mode='full'){
   if(!this.ctx||paused()||!target?.isConnected)return;
   this.stop();
-  const p=preset(type),small=mode==='hover',mobile=innerWidth<650,n=Math.max(15,Math.round(p.n*(small?.43:mobile?.71:1)));
+  const p=preset(type),small=mode==='hover',mobile=compact(),n=Math.max(12,Math.round(p.n*(economy()?.30:small?.43:mobile?.46:1)));
   const parts=Array.from({length:n},(_,i)=>({a:rng(0,TAU),r:rng(.63,1.2),v:rng(.65,1.55),z:rng(.45,1.3),sz:rng(1.1,3.9)*(small?.75:1),delay:rng(0,.26),phase:rng(0,TAU),spin:rng(-5,5),id:i}));
-  this.castData={target,p,type,mode,parts,start:performance.now(),duration:small?1100:mode==='scene'?1850:p.life+1050};
+  this.lastPaint=0;this.castData={target,p,type,mode,parts,start:performance.now(),duration:small?850:mode==='scene'?1450:compact()?p.life+300:p.life+1050};
   this.raf=requestAnimationFrame(t=>this.frame(t))
  }
  resize(){
-  const b=this.el.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,1.5);
+  const b=this.el.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,economy()?.8:compact()?1:1.5);
   if(b.width<=0||b.height<=0)return null;
   const w=Math.round(b.width*d),h=Math.round(b.height*d);
   if(this.el.width!==w||this.el.height!==h){this.el.width=w;this.el.height=h;this.ctx.setTransform(d,0,0,d,0,0)}
@@ -97,7 +101,9 @@ class Field{
  }
  frame(now){
   this.raf=0;const d=this.castData;if(!d||paused()||!d.target.isConnected){this.stop();return}
-  const rect=this.resize();if(!rect){this.stop();return}
+  const interval=economy()?50:compact()?32:0;
+  if(interval&&now-this.lastPaint<interval-3){this.raf=requestAnimationFrame(ts=>this.frame(ts));return}
+  this.lastPaint=now;const rect=this.resize();if(!rect){this.stop();return}
   const elapsed=now-d.start,t=elapsed/d.duration;if(t>=1){this.stop();return}
   const box=d.target.getBoundingClientRect(),x=box.left+box.width/2-rect.left,y=box.top+box.height/2-rect.top;
   if(box.bottom<0||box.top>innerHeight||box.right<0||box.left>innerWidth){this.stop();return}
@@ -118,7 +124,7 @@ class Field{
  rings(ctx,d,t,rx,ry,fade){
   const {p,mode}=d,rgb=p.rgb,small=mode==='hover',s=small?.67:1,amp=small?.54:1;
   const f=fade*amp,rot=t*TAU*.4;
-  ctx.shadowColor=rgba(rgb,.7);ctx.shadowBlur=small?6:17;
+  ctx.shadowColor=rgba(rgb,.7);ctx.shadowBlur=economy()?0:compact()?3:small?6:17;
   const rr=(mul=1,alpha=.5,width=1,start=0,end=TAU,angle=0)=>this.ring(ctx,rx*mul,ry*mul,alpha*f,rgb,width,start,end,angle);
   // Distinct motion language for each type. Lines are fine, away from card copy.
   switch(p.orbit){
@@ -171,7 +177,7 @@ class Field{
   if(form==='leaf')x+=Math.sin(u*TAU+p.phase)*rx*.08;
   const sz=p.sz*(.75+.45*life),alpha=Math.pow(life,.65)*(hover?.72:.98);
   ctx.save();ctx.translate(x,y);ctx.rotate(p.phase+p.spin*u);ctx.fillStyle=rgba(rgb,alpha);ctx.strokeStyle=rgba(rgb,alpha);ctx.lineWidth=1;
-  if(!hover){ctx.shadowColor=rgba(rgb,.8);ctx.shadowBlur=form==='shadow'?13:5}
+  if(!hover){ctx.shadowColor=rgba(rgb,.8);ctx.shadowBlur=compact()||economy()?0:form==='shadow'?13:5}
   switch(form){
    case 'leaf':case 'petal':
     ctx.beginPath();ctx.moveTo(0,-sz*2);ctx.quadraticCurveTo(sz*1.5,-sz*.15,0,sz*2);ctx.quadraticCurveTo(-sz*1.5,0,0,-sz*2);ctx.fill();break;
@@ -225,8 +231,8 @@ for(const el of hoverItems){
  if(!image||!type)continue;
  el.dataset.spell=type;
  const start=()=>{if(dialog.open||paused()||performance.now()-lastHover<160)return;lastHover=performance.now();stageField.cast(image,type,'hover')};
- el.addEventListener('pointerenter',e=>{if(fine.matches&&e.pointerType!=='touch')start()},{passive:true});
- el.addEventListener('focusin',start);
+ el.addEventListener('pointerenter',e=>{if(fine.matches&&!compact()&&!economy()&&e.pointerType!=='touch')start()},{passive:true});
+ el.addEventListener('focusin',()=>{if(!compact()&&!economy())start()});
 }
 const feature=$('.realm-feature'),featureCard=$('.realm-feature-card'),featureTitle=$('.realm-feature-title');
 function realmPaint(fx=true){const type=spellFor(featureTitle.textContent)||'gold';feature.dataset.spell=type;if(fx)stageField.cast(featureCard,type,'scene')}

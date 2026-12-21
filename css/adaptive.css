@@ -1,0 +1,193 @@
+/* V5.4 MOBILE FIRST & ADAPTIVE PERFORMANCE
+   Original colors/art remain. Reduce compositing cost, never remove game content. */
+:root{--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px)}
+img{height:auto}
+.hero-picture{display:contents}
+html.m-enabled .hero-v4 .hero-back{animation:none!important}
+html.m-enabled .hero-v4 #hero-title .hero-title-inner{animation-duration:700ms}
+button,a,summary,[role="button"]{touch-action:manipulation}
+.read-progress{width:100%;transform:scaleX(0);transform-origin:left;will-change:auto}
+.mobile-actions,.swipe-hint{display:none}
+[hidden]{display:none!important}
+/* Draw only the visible stage. No blurred full-page surface for scrolling phones. */
+.compact-motion .hero-v4 .hero-back,
+.economy-motion .hero-v4 .hero-back{transform:none;animation:none!important;scale:1}
+.compact-motion .hero-copy,.economy-motion .hero-copy{filter:none}
+.compact-motion .celestial-veil::before,.economy-motion .celestial-veil::before{
+ inset:0;filter:none;mix-blend-mode:normal;animation:none;opacity:.65
+}
+.compact-motion .celestial-veil::after,.economy-motion .celestial-veil::after{inset:0;animation:none;opacity:.4}
+.compact-motion .mystic-landscape::before,.economy-motion .mystic-landscape::before{filter:none;transform:none;inset:0}
+.compact-motion .motion-embers,.compact-motion .mystic-mist,.economy-motion .motion-embers,.economy-motion .mystic-mist{display:none}
+.compact-motion .mystic-mandala::after,.economy-motion .mystic-mandala::after,
+.compact-motion .hero-rings,.compact-motion .hero-rings::before,.compact-motion .hero-rings::after,
+.economy-motion .hero-rings,.economy-motion .hero-rings::before,.economy-motion .hero-rings::after{animation:none!important}
+.compact-motion .celestial-glints i{box-shadow:0 0 5px 1px var(--sg,#f2cd7a)}
+.economy-motion .celestial-glints i{animation:none;opacity:.48}
+.compact-motion .hero-v4 .float-card{animation-duration:10s}
+.economy-motion .hero-v4 .float-card,.economy-motion .card-fan::before,.economy-motion .shop-pack,
+.economy-motion .shop-aura::before,.economy-motion .shop-aura::after{animation:none!important}
+.compact-motion .card-fan::before,.economy-motion .card-fan::before{filter:none;animation:none}
+.compact-motion dialog::backdrop,.economy-motion dialog::backdrop{backdrop-filter:none;-webkit-backdrop-filter:none}
+.compact-motion .mystic-circle,.economy-motion .mystic-circle{animation:none!important;box-shadow:0 0 0 6px rgb(var(--spell-rgb,225 182 102)/.10)}
+.compact-motion .spell-display .card-img,.compact-motion .shop-visual .shop-pack,.economy-motion .spell-display .card-img{filter:none}
+.compact-motion .top,.economy-motion .top{backdrop-filter:none;-webkit-backdrop-filter:none}
+.mystic-dormant .shop-aura::after,.mystic-dormant .mystic-circle,.mystic-dormant .spell-display::before,.mystic-dormant .spell-display::after,
+.celestial-hidden *,.celestial-hidden *::before,.celestial-hidden *::after{animation-play-state:paused!important}
+/* Tablet portrait: avoid a cramped navigation bar or four-column cards. */
+@media (min-width:651px) and (max-width:1050px){
+ .wrap{width:calc(100% - 48px)}
+ .top{height:70px}
+ .nav{gap:12px}
+ .nav-actions{gap:8px}
+ .top .links{display:flex;position:absolute;top:100%;left:0;right:0;max-height:calc(100dvh - 70px);overflow:auto;background:#142b25;border-bottom:1px solid #bfa16d66;padding:14px 24px;gap:0;flex-direction:column;align-items:stretch;visibility:hidden;opacity:0;pointer-events:none;transform:translateY(-6px);transition:opacity .2s,transform .2s,visibility 0s .2s}
+ .top.menu-open .links{visibility:visible;opacity:1;pointer-events:auto;transform:none;transition-delay:0s}
+ .top .links a,.top .links a[href="#trong-hop"],.top .links .feedback-nav{display:flex;align-items:center;min-height:47px;border-bottom:1px solid #c5a96722;font-size:15px}
+ .menu-toggle{display:grid}
+ .top .cta{display:inline-flex;min-height:44px}
+ .shop-mobile-link{display:none!important}
+ .hero-v4 .hero-facts{width:calc(100% - 48px)}
+ .hero-v4 .hero-content{grid-template-columns:minmax(0,1fr) minmax(0,.83fr);gap:14px}
+ .hero-v4 h1{font-size:clamp(58px,8.2vw,86px)}
+ .story-grid,.contents-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .story-copy{padding-right:16px}
+ .contents-copy{padding-left:14px}
+ .catalog-card>div:not(.spell-display){min-width:0}
+}
+@media (max-width:650px){
+ :root{--mobile-header:calc(64px + var(--safe-top))}
+ html{scroll-padding-top:var(--mobile-header)}
+ main>section[id]{scroll-margin-top:0!important}
+ body{font-size:15px;overflow-wrap:break-word}
+ .wrap{width:calc(100% - 36px);max-width:540px}
+ .top{height:var(--mobile-header);padding-top:var(--safe-top);background:#10241f}
+ .nav{height:64px;gap:8px}
+ .brand{gap:8px;min-width:0;flex:1}
+ .brand-icon{width:35px;height:35px;flex:0 0 35px}
+ .brand strong{font-size:18px;letter-spacing:.025em;white-space:nowrap}
+ .brand small{font-size:7px;letter-spacing:.05em;white-space:nowrap}
+ .nav-actions{gap:6px;flex-shrink:0}
+ .motion-toggle,.menu-toggle{width:44px;height:44px;min-width:44px;min-height:44px;font-size:19px}
+ .top .links{top:100%;max-height:calc(100dvh - var(--mobile-header));padding:8px 18px calc(16px + var(--safe-bottom));gap:0;overscroll-behavior:contain}
+ .top .links a,.top .links a[href="#trong-hop"],.top .links .feedback-nav{display:flex;align-items:center;min-height:48px;padding:12px 6px;font:700 15px var(--sans);border-bottom:1px solid #ceab6c22}
+ .top .links a:last-child{border:0}
+ .hero-v4{min-height:0;padding:0}
+ .hero-v4 .hero-back{object-fit:cover;object-position:50% 22%;height:clamp(400px,99vw,540px);max-width:none;animation:none!important}
+ .hero-v4 .hero-shade{background:linear-gradient(180deg,#10201ee6 0%,#10201e70 20%,#10201e15 35%,#10201e12 49%,#10201ed8 72%,#10201e 85%);height:clamp(470px,119vw,600px);bottom:auto}
+ .hero-v4 .hero-rings{top:80px;left:50%;right:auto;translate:-50% 0;width:clamp(220px,76vw,340px);height:auto;aspect-ratio:1;opacity:.45}
+ .hero-v4 .hero-content{display:flex;flex-direction:column;gap:0;padding:22px 0 22px;align-items:stretch}
+ /* Visual reading order: title stays above the artwork, the primary action follows the cards. */
+ .hero-v4 .hero-copy{display:contents}
+ .hero-v4 .hero-kicker{order:0;justify-content:center;font-size:9px;letter-spacing:1.45px;margin:0 0 9px;text-align:center}
+ .hero-v4 .hero-kicker::before{width:18px}
+ .hero-v4 #hero-title{order:1;display:flex;justify-content:center;gap:.16em;flex-wrap:nowrap;align-items:baseline;white-space:nowrap;font-size:clamp(44px,12.3vw,68px);line-height:1.22;max-width:none;text-align:center;letter-spacing:-.045em;margin:0 auto 1px}
+ .hero-v4 #hero-title br{display:none}
+ .hero-v4 #hero-title .hero-title-line{display:inline-block;overflow:visible;padding:.13em .01em .10em;margin:-.13em 0 -.1em;line-height:1.22}
+ html.m-enabled .hero-v4 #hero-title .hero-title-inner{animation-duration:380ms;animation-delay:0s}
+ .hero-v4 .hero-artcards{order:2;height:clamp(200px,55vw,270px);margin:0 0 8px;width:100%;align-self:center}
+ .hero-v4 .card-fan{height:clamp(154px,46vw,209px);inset:auto 0 12px}
+ .hero-v4 .float-1,.hero-v4 .float-3{width:clamp(78px,25vw,115px)}
+ .hero-v4 .float-2{width:clamp(92px,30vw,138px)}
+ .hero-v4 .float-1{left:10%}.hero-v4 .float-2{left:34%}.hero-v4 .float-3{right:10%}
+ .hero-v4 .hero-art-caption{bottom:0;right:0;left:0;text-align:center;font-size:9px;letter-spacing:1px}
+ .hero-v4 .tagline{order:3;margin:7px 0 8px;font-size:clamp(22px,5.8vw,29px);text-align:center}
+ .hero-v4 .lead{order:4;text-align:center;font-size:14px;line-height:1.65;color:#e3dfc8;margin:0 auto;max-width:440px}
+ .hero-v4 .hero-buttons{order:5;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 0}
+ .hero-v4 .hero-buttons .cta{min-height:48px;min-width:0;padding:9px 10px;gap:5px;font-size:12px;line-height:1.35;text-align:center}
+ .hero-v4 .hero-purchase{order:6;align-self:center;display:flex;align-items:center;justify-content:center;min-height:44px;margin:9px 0 0;font-size:13px}
+ .hero-v4 .hero-mini{order:7;text-align:center;font-size:11px;line-height:1.4;margin:2px 0 1px}
+ .hero-v4 .hero-facts{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;border-top:1px solid #d4b46b66;outline:none}
+ .hero-v4 .fact{padding:11px max(10px,4vw);gap:8px;min-height:61px}
+ .hero-v4 .fact strong{font-size:24px}.hero-v4 .fact span{font-size:11px}
+ .celestial-dragon{top:75px;height:clamp(220px,60vw,300px);mask-image:linear-gradient(180deg,transparent 0%,black 14%,black 85%,transparent);-webkit-mask-image:linear-gradient(180deg,transparent 0%,black 14%,black 85%,transparent)}
+ .hero-v4 .celestial-glints{mask-image:linear-gradient(180deg,black 0%,black 37%,transparent 72%)}
+ /* The realm strip is swipeable, with readable cards and a persistent selected state. */
+ .swipe-hint{display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px;font-size:12px;color:#e4c789}
+ .rpath{display:grid;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:clamp(145px,45vw,215px);align-items:stretch;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scroll-padding-inline:2px;overscroll-behavior-inline:contain;padding:5px 2px 12px;margin:0 -2px;scrollbar-width:thin;scrollbar-color:#bd9d61 #19372c;touch-action:pan-x pan-y}
+ .rpath .rnode,.rpath .rnode.last{grid-column:auto;display:block;scroll-snap-align:start;min-width:0;padding:10px;translate:none}
+ .rpath .rnode .card-img,.rpath .rnode.last .card-img{width:min(90%,122px);height:auto;max-height:172px;object-fit:contain;margin:6px auto}
+ .rpath .rnode h3,.rpath .rnode.last h3{font-size:21px;margin:8px 0 3px}
+ .rpath .rnode p{font-size:12px;line-height:1.5}
+ .realm-feature-copy{padding:19px 16px}
+ .realm-feature-copy p{font-size:14px}
+ .realm-arrow{width:46px;height:46px}
+ .realm-mood{width:100%;height:380px}
+ /* Readable mobile headings and comfortable touch targets. */
+ .section-head h2,h2,.story-copy h2,.final-rules h2,.chance-head h2,.contents-copy h2,.closing h2{font-size:clamp(30px,8.2vw,43px);line-height:1.12;letter-spacing:-.033em}
+ .section-head .lead,.lead,.final-scene p,.story-copy .lead{font-size:15px;line-height:1.65}
+ .story,.realm-section,.final-rules,.howto,.karma,.catalog,.chance,.contents,.faq{padding-block:45px}
+ .label{line-height:1.4;letter-spacing:1.3px}
+ .cta,.filter-btn,.players-btn,.sim-reset,.chance-draw,.spell-replay,.shop-close,.shop-new-tab,.feedback-panel-controls button,.feedback-panel-controls a{min-height:44px}
+ .filter-btn{font-size:12px;padding:8px 12px}
+ .library-toolbar{min-width:0}
+ .filters,.filter-list{min-width:0}
+ .catalog-card{min-width:0;display:grid;grid-template-columns:minmax(100px,38%) minmax(0,1fr);gap:0;align-items:stretch}
+ .catalog-card>.spell-display{height:auto;min-height:180px;align-self:stretch;display:grid;place-items:center}
+ .catalog-card>div:not(.spell-display){min-width:0;padding:13px}
+ .catalog-card h3{font-size:22px;line-height:1.15}
+ .catalog-card p,.element p,.chance-card p{font-size:13px;line-height:1.55}
+ .catalog-card .count{flex-wrap:wrap;gap:5px}
+ .catalog-card .card-img{height:146px;max-width:92%;width:auto}
+ .element,.chance-card{min-width:0}
+ .element h3,.chance-card h3{font-size:clamp(19px,5.5vw,25px);line-height:1.2}
+ .element .element-art,.chance-card .spell-display{height:clamp(145px,43vw,186px)}
+ .element .element-art img,.chance-card .card-img{height:auto;max-height:calc(100% - 18px);width:auto;max-width:95%;object-fit:contain}
+ .sim-controls{padding:20px 14px}
+ .sim-row{grid-template-columns:minmax(0,1fr) 112px 26px;gap:7px;padding-block:9px}
+ .sim-label{font-size:12px;line-height:1.3;min-width:0}
+ .sim-stepper{display:grid;grid-template-columns:44px 22px 44px;justify-content:end;align-items:center;gap:1px}
+ .sim-step{width:44px;height:44px;min-width:44px;min-height:44px}
+ .sim-count{min-width:0;font-size:14px;text-align:center}
+ .players-btn{padding:7px 10px}
+ .shop-qty button{width:44px;height:44px}
+ .shop-qty input{font-size:16px;width:48px}
+ .shop-qty-row{gap:8px}
+ .shop-total-row{gap:8px;flex-wrap:wrap}
+ .shop-visual{min-height:clamp(260px,82vw,370px)}
+ .shop-copy>.lead{font-size:15px}
+ .shop-order-card{padding:15px}
+ .shop-checkout,.feedback-panel{scroll-margin-top:var(--mobile-header)}
+ .faq .faq-item summary{min-height:52px;font-size:19px}
+ .faq .faq-item p{font-size:14px}
+ .feedback-grid{gap:20px}
+ .feedback-card{padding:20px 16px}
+ .feedback-topics{font-size:13px;grid-template-columns:1fr}
+ .feedback-cta{white-space:normal;line-height:1.35}
+ #card-dialog{margin:auto;max-width:calc(100vw - 18px)!important;max-height:calc(100dvh - 18px - var(--safe-bottom))!important;overscroll-behavior:contain}
+ #card-dialog .modal-close{width:44px;height:44px;min-width:44px;min-height:44px;position:sticky;float:right;top:8px;right:8px;margin:8px 8px -54px 0;z-index:10}
+ #card-dialog.spell-modal .modal-art{height:clamp(222px,43dvh,350px)}
+ #card-dialog.spell-modal #modal-image{max-height:min(245px,34dvh);max-width:78%}
+ #card-dialog.spell-modal .modal-copy{padding:21px 18px 26px}
+ #card-dialog.spell-modal .modal-copy p{font-size:15px;line-height:1.6}
+ .modal-full .modal-content{padding-top:49px}
+ .mobile-actions:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:9px;position:fixed;bottom:0;left:0;right:0;z-index:49;padding:9px 14px calc(9px + var(--safe-bottom));background:#132d25;border-top:1px solid #c8aa6c80;box-shadow:0 -6px 20px #061b1450}
+ .mobile-actions a{min-height:46px;border-radius:5px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:700;gap:6px;line-height:1.2}
+ .mobile-deck{color:#f0deb8;border:1px solid #ad975d}
+ .mobile-buy{color:#182b22;background:linear-gradient(110deg,#d8ae66,#f3d995);border:1px solid #e8c786;flex-direction:column}
+ .mobile-buy b{font-size:14px}
+ .footer{padding-bottom:calc(76px + var(--safe-bottom))}
+ .mobile-actions a:active{transform:scale(.98)}
+}
+@media(max-width:360px){
+ .wrap{width:calc(100% - 28px)}
+ .hero-v4 #hero-title{font-size:44px}
+ .hero-v4 .hero-buttons .cta{font-size:11px;padding-inline:7px}
+ .sim-controls{padding-inline:10px}
+ .sim-row{grid-template-columns:minmax(0,1fr) 110px 22px;gap:4px}
+ .sim-label img{display:none}
+ .shop-qty-row label{font-size:12px}
+ .shop-qty{gap:0;padding:2px}
+ .shop-qty input{width:38px}
+ .catalog-card h3{font-size:20px}
+ .catalog-card>div:not(.spell-display){padding:11px}
+}
+@media(hover:none),(pointer:coarse){
+ .hero-v4 .float-card:hover,.rnode:hover,.element:hover,.chance-card:hover,.catalog-card:hover{translate:0 0;scale:1}
+ .shop-visual:hover .shop-fan-left{transform:rotate(-22deg)}
+ .shop-visual:hover .shop-fan-right{transform:rotate(20deg)}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto!important}
+ .mobile-actions,.rpath{scroll-behavior:auto!important}
+ .hero-v4 #hero-title .hero-title-inner{animation:none!important}
+}

@@ -160,7 +160,7 @@ html.m-enabled .hero-v4 #hero-title .hero-title-inner {
   background:radial-gradient(ellipse at 17% 28%,#e8d7a9 0%,transparent 54%),linear-gradient(135deg,#f8f0dc,#e8e4cd);
   color:#253b30;
   padding:70px 0;
-  --scene-image:url("../assets/images/long-luan.webp");
+  --scene-image:url("../assets/images/optimized/long-luan.webp");
   --scene-mask:linear-gradient(100deg,#000 0%,transparent 75%);
   --scene-opacity:.12;
   --mandala-x:13%;--mandala-y:42%;--mandala-opacity:.1;

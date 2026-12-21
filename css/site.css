@@ -1,8 +1,8 @@
-@font-face{font-family:"Playfair Display";src:url("../assets/fonts/playfair-display-700-normal-4f3b87b5.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}
-@font-face{font-family:"Playfair Display";src:url("../assets/fonts/playfair-display-400-normal-861f838d.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:"Playfair Display";src:url("../assets/fonts/playfair-display-400-italic-40a6afa9.ttf") format("truetype");font-weight:400;font-style:italic;font-display:swap}
-@font-face{font-family:"Manrope";src:url("../assets/fonts/manrope-400-normal-b5e31059.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:"Manrope";src:url("../assets/fonts/manrope-700-normal-42f1d945.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Playfair Display";src:url("../assets/fonts/playfair-display-700-normal-4f3b87b5.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Playfair Display";src:url("../assets/fonts/playfair-display-400-normal-861f838d.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Playfair Display";src:url("../assets/fonts/playfair-display-400-italic-40a6afa9.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Manrope";src:url("../assets/fonts/manrope-400-normal-b5e31059.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Manrope";src:url("../assets/fonts/manrope-700-normal-42f1d945.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
 
 
 

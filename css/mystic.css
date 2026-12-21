@@ -20,15 +20,15 @@ main>section>.wrap{position:relative;z-index:2}
 .mystic-mandala i{position:absolute;inset:7%;border:1px solid currentColor;border-radius:49% 49% 49% 49% / 22% 22% 78% 78%;transform:rotate(calc(var(--i)*45deg))}
 @keyframes mystic-turn{to{rotate:360deg}}
 .mystic-dormant .mystic-mist i,.mystic-dormant .mystic-mandala::after{animation-play-state:paused}
-.story{--scene-image:url("../assets/images/long-luan.webp");--scene-mask:linear-gradient(90deg,transparent 7%,black 76%);--scene-opacity:.27;--mandala-size:590px;--mandala-x:12%;--mandala-y:78%;--mandala-opacity:.12;background:#f3ecda}
-.realm-section{--scene-image:url("../assets/images/canh-dia-nguc-7fc2aba8.webp");--scene-opacity:.19;--scene-mask:linear-gradient(0deg,black,transparent 53%,black);--mandala-x:88%;--mandala-y:41%;--mandala-color:#dab578;--mandala-opacity:.19}
-.final-rules{--scene-image:url("../assets/images/hoa-van-vang.webp");--scene-opacity:.18;--scene-mask:linear-gradient(180deg,black,transparent 29%,transparent 68%,black);--mandala-x:5%;--mandala-y:50%;--mandala-size:650px}
-.howto{--scene-image:url("../assets/images/long-luan.webp");--scene-opacity:.19;--scene-mask:linear-gradient(90deg,transparent 30%,black);--mandala-x:92%;--mandala-y:14%;--mandala-size:450px}
-.karma{--scene-image:url("../assets/images/hoa-van-do.webp");--scene-opacity:.17;--scene-mask:linear-gradient(0deg,black,transparent 72%);--mandala-x:15%;--mandala-y:55%;--mandala-color:#e3b373}
-.catalog{--scene-image:url("../assets/images/hoa-van-vang.webp");--scene-opacity:.19;--scene-mask:linear-gradient(180deg,black,transparent 24%,transparent 67%,black);--mandala-x:94%;--mandala-y:14%;--mandala-size:560px;background:#f2ecdb}
-.chance{--scene-image:url("../assets/images/long-luan.webp");--scene-opacity:.25;--scene-mask:linear-gradient(180deg,black,transparent 85%);--mandala-color:#e7c77e;--mandala-x:78%;--mandala-y:20%;--mandala-opacity:.28}
-.contents{--scene-image:url("../assets/images/hoa-van-vang.webp");--scene-opacity:.23;--scene-mask:linear-gradient(140deg,black,transparent 70%);--mandala-x:92%;--mandala-y:65%}
-.faq{--scene-image:url("../assets/images/long-luan.webp");--scene-opacity:.11;--scene-mask:linear-gradient(90deg,transparent,black);--mandala-x:0%;--mandala-y:100%;--mandala-opacity:.1}
+.story{--scene-image:url("../assets/images/optimized/long-luan.webp");--scene-mask:linear-gradient(90deg,transparent 7%,black 76%);--scene-opacity:.27;--mandala-size:590px;--mandala-x:12%;--mandala-y:78%;--mandala-opacity:.12;background:#f3ecda}
+.realm-section{--scene-image:url("../assets/images/optimized/canh-dia-nguc-7fc2aba8.webp");--scene-opacity:.19;--scene-mask:linear-gradient(0deg,black,transparent 53%,black);--mandala-x:88%;--mandala-y:41%;--mandala-color:#dab578;--mandala-opacity:.19}
+.final-rules{--scene-image:url("../assets/images/optimized/hoa-van-vang.webp");--scene-opacity:.18;--scene-mask:linear-gradient(180deg,black,transparent 29%,transparent 68%,black);--mandala-x:5%;--mandala-y:50%;--mandala-size:650px}
+.howto{--scene-image:url("../assets/images/optimized/long-luan.webp");--scene-opacity:.19;--scene-mask:linear-gradient(90deg,transparent 30%,black);--mandala-x:92%;--mandala-y:14%;--mandala-size:450px}
+.karma{--scene-image:url("../assets/images/optimized/hoa-van-do.webp");--scene-opacity:.17;--scene-mask:linear-gradient(0deg,black,transparent 72%);--mandala-x:15%;--mandala-y:55%;--mandala-color:#e3b373}
+.catalog{--scene-image:url("../assets/images/optimized/hoa-van-vang.webp");--scene-opacity:.19;--scene-mask:linear-gradient(180deg,black,transparent 24%,transparent 67%,black);--mandala-x:94%;--mandala-y:14%;--mandala-size:560px;background:#f2ecdb}
+.chance{--scene-image:url("../assets/images/optimized/long-luan.webp");--scene-opacity:.25;--scene-mask:linear-gradient(180deg,black,transparent 85%);--mandala-color:#e7c77e;--mandala-x:78%;--mandala-y:20%;--mandala-opacity:.28}
+.contents{--scene-image:url("../assets/images/optimized/hoa-van-vang.webp");--scene-opacity:.23;--scene-mask:linear-gradient(140deg,black,transparent 70%);--mandala-x:92%;--mandala-y:65%}
+.faq{--scene-image:url("../assets/images/optimized/long-luan.webp");--scene-opacity:.11;--scene-mask:linear-gradient(90deg,transparent,black);--mandala-x:0%;--mandala-y:100%;--mandala-opacity:.1}
 .final-scene{--mandala-size:550px;--mandala-x:83%;--mandala-y:24%;--mandala-color:#f8dca1;--mandala-opacity:.23}
 .hero-v4{--mandala-size:min(57vw,710px);--mandala-x:76%;--mandala-y:38%;--mandala-color:#f2d080;--mandala-opacity:.45}
 .hero-v4 .mystic-mandala{z-index:-1;mask-image:radial-gradient(black 48%,#0009 72%,transparent)}
@@ -43,7 +43,7 @@ main>section>.wrap{position:relative;z-index:2}
 .hero-v4 .hero-facts{background:linear-gradient(110deg,#142d26e8,#234738df);outline:1px solid #d7bd7a38;outline-offset:5px}
 .hero-v4 .fact+.fact:before{content:"";position:absolute;top:50%;left:-5px;width:8px;height:8px;background:#d8b978;rotate:45deg;z-index:1}
 .hero-v4 .fact{position:relative}
-.product-visual{background-image:linear-gradient(145deg,#122c27a6,#163b2a25 35%,#0c261fbb),url("../assets/images/long-luan.webp");background-size:cover;background-position:center;outline:1px solid #a58c59;outline-offset:5px}
+.product-visual{background-image:linear-gradient(145deg,#122c27a6,#163b2a25 35%,#0c261fbb),url("../assets/images/optimized/long-luan.webp");background-size:cover;background-position:center;outline:1px solid #a58c59;outline-offset:5px}
 .product-visual .halo{border:1px solid #ffd893b8;box-shadow:0 0 32px #e8b75f60,inset 0 0 40px #e7b96222}
 .product-visual .halo::before,.product-visual .halo::after{content:"";position:absolute;inset:11px;border:1px dashed #fff1b28c;border-radius:50%;animation:mystic-turn 50s linear infinite}
 .product-visual .halo::after{inset:-14px;border-style:solid;border-color:#e7bc6f49}
@@ -73,7 +73,7 @@ main>section>.wrap{position:relative;z-index:2}
 .conditions,.block-points,.setup,.action,.karma-panel,.simulator,.contents-visual,.faq-item{border-color:#bb9b675e}
 .conditions,.block-points,.setup,.action,.faq-item{background-image:linear-gradient(145deg,#fff9ed77,transparent 45%);box-shadow:0 6px 20px #58462b0a}
 .karma-panel{background:linear-gradient(145deg,#34272ce6,#172b25ef);box-shadow:0 12px 40px #11191245}
-.simulator{background-image:linear-gradient(110deg,#142b24ed,#203d2fd9),url("../assets/images/long-luan.webp");background-size:cover;background-position:center}
+.simulator{background-image:linear-gradient(110deg,#142b24ed,#203d2fd9),url("../assets/images/optimized/long-luan.webp");background-size:cover;background-position:center}
 .sim-result{overflow:hidden;background-image:radial-gradient(ellipse at 60% 36%,#d7bb6d30,transparent 65%)}
 .turn-band:hover,.box-count:hover{background:#bfa56816}
 .catalog-card,.chance-card,.element{isolation:isolate;position:relative;overflow:hidden;border:1px solid #bdac83;box-shadow:0 8px 26px #27392112;transition:box-shadow .36s,border-color .35s}
@@ -114,7 +114,7 @@ main>section>.wrap{position:relative;z-index:2}
 /* Immersive, accessible 2D card altar. Artwork is always the hero; animation never covers copy. */
 #card-dialog.spell-modal{max-width:min(930px,94vw);width:930px;border:1px solid var(--spell-tone,#d8be86);border-radius:9px;color:#efe6ce;background:#142b23;box-shadow:0 0 0 5px #e7c68322,0 0 70px rgb(var(--spell-rgb,225 182 102)/.20),0 30px 100px #020b09b8}
 #card-dialog.spell-modal .modal-content{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:0;padding:0;overflow:hidden;border-radius:8px;align-items:stretch}
-#card-dialog.spell-modal .modal-art{position:relative;min-height:505px;display:grid;place-items:center;isolation:isolate;overflow:hidden;perspective:none;padding:42px 25px;background:radial-gradient(ellipse at 50% 50%,rgb(var(--spell-rgb,225 182 102)/.28),#152c2399 64%,#0b2119),url("../assets/images/long-luan.webp") center/cover}
+#card-dialog.spell-modal .modal-art{position:relative;min-height:505px;display:grid;place-items:center;isolation:isolate;overflow:hidden;perspective:none;padding:42px 25px;background:radial-gradient(ellipse at 50% 50%,rgb(var(--spell-rgb,225 182 102)/.28),#152c2399 64%,#0b2119),url("../assets/images/optimized/long-luan.webp") center/cover}
 #card-dialog.spell-modal .modal-art::before{content:"";position:absolute;inset:13px;border:1px solid rgb(var(--spell-rgb,225 182 102)/.43);background:linear-gradient(90deg,transparent,#daa96b15,transparent);pointer-events:none}
 #card-dialog.spell-modal .modal-art::after{content:"";position:absolute;inset:18px;border:1px solid rgb(var(--spell-rgb,225 182 102)/.14);pointer-events:none}
 #card-dialog.spell-modal #modal-image{position:relative;z-index:2;width:auto;max-height:355px;max-width:90%;object-fit:contain;border-radius:13px;box-shadow:0 23px 50px #02100bb3,0 0 38px rgb(var(--spell-rgb,225 182 102)/.42);margin:0}
@@ -172,7 +172,7 @@ html.m-paused .mystic-mist,html.m-paused .spell-canvas,html.m-paused #spell-stag
 .element:nth-child(n) .element-art{background:radial-gradient(ellipse at 50% 43%,rgb(var(--spell-rgb,225 182 102)/.43),transparent 69%),linear-gradient(140deg,#172c25,#1f3b30 50%,#10251e)}
 .spell-display .mystic-circle{inset:auto;top:50%;left:50%;width:min(66%,190px);height:auto;translate:-50% -50%;aspect-ratio:1;box-shadow:inset 0 0 0 7px #f4d59b0c,0 0 0 8px rgb(var(--spell-rgb,225 182 102)/.12)}
 #card-dialog .modal-close{position:absolute;left:auto;top:13px;right:13px}
-#card-dialog.spell-modal .modal-art{background:radial-gradient(ellipse at 50% 50%,rgb(var(--spell-rgb,225 182 102)/.25),#0e221cbe 59%,#091d17e8),url("../assets/images/long-luan.webp") center/cover}
+#card-dialog.spell-modal .modal-art{background:radial-gradient(ellipse at 50% 50%,rgb(var(--spell-rgb,225 182 102)/.25),#0e221cbe 59%,#091d17e8),url("../assets/images/optimized/long-luan.webp") center/cover}
 #card-dialog.spell-modal .spell-gateway{border-color:rgb(var(--spell-rgb,225 182 102)/.91);box-shadow:0 0 33px rgb(var(--spell-rgb,225 182 102)/.46),inset 0 0 38px rgb(var(--spell-rgb,225 182 102)/.25);inset:auto;top:50%;left:50%;translate:-50% -50%;transform:none}
 #card-dialog.spell-modal .spell-gateway::before{border-color:rgb(var(--spell-rgb,225 182 102)/.9)}
 #card-dialog.spell-modal .spell-gateway i{border-color:rgb(var(--spell-rgb,225 182 102)/.43)}

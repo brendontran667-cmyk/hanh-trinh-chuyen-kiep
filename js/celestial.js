@@ -6,15 +6,17 @@ const root=document.documentElement;
 const hero=document.querySelector('.hero-v4');
 const canvas=document.getElementById('celestial-dragon');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const compact=()=>root.classList.contains('compact-motion'),economy=()=>root.classList.contains('economy-motion');
 const tau=2*Math.PI, pi=Math.PI, clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const rand=(n)=>((Math.sin(n*128.31+9.5)*43758.5453)%1+1)%1;
 const sections=[...document.querySelectorAll('main>section')];
 const dark=['hero-v4','realm-section','final-scene','karma','chance','shop-section','closing'];
-for(const [idx,section] of sections.entries()){
+function decorate(section,idx){
+  if(section.dataset.celestialDecorated)return;section.dataset.celestialDecorated='true';
   const veil=document.createElement('div');veil.className='celestial-veil';veil.setAttribute('aria-hidden','true');section.prepend(veil);
   if(!dark.some(c=>section.classList.contains(c)))section.classList.add('celestial-light');
   const glints=document.createElement('div');glints.className='celestial-glints';glints.setAttribute('aria-hidden','true');
-  const n=section.classList.contains('hero-v4')?23:section.classList.contains('celestial-light')?8:15;
+  const n=economy()?3:compact()?(section.classList.contains('hero-v4')?9:5):(section.classList.contains('hero-v4')?19:section.classList.contains('celestial-light')?6:11);
   for(let i=0;i<n;i++){
     const spark=document.createElement('i'),seed=100*idx+i*7.9;
     const vars={'--sx':(rand(seed)*96+2)+'%','--sy':(rand(seed+1)*88+5)+'%','--sr':(rand(seed+2)*2.4+1.2)+'px','--st':(rand(seed+3)*7+5)+'s','--sd':(-rand(seed+4)*13)+'s'};
@@ -24,6 +26,10 @@ for(const [idx,section] of sections.entries()){
   }
   section.prepend(glints);
 }
+if('IntersectionObserver' in window){
+ const io=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){decorate(e.target,sections.indexOf(e.target));io.unobserve(e.target)}},{rootMargin:'180px 0px'});
+ sections.forEach((s,i)=>{if(s===hero)decorate(s,i);else io.observe(s)});
+}else sections.forEach(decorate);
 document.addEventListener('visibilitychange',()=>root.classList.toggle('celestial-hidden',document.hidden));
 
 /* Feedback: native form endpoint; progressive enhancement opens the real Google
@@ -46,13 +52,15 @@ if(feedback&&panel){
     panel.hidden=true;frame.removeAttribute('src');feedback.setAttribute('aria-expanded','false');feedback.focus();
   });
 }
-function paused(){return reduced.matches||root.classList.contains('m-paused')||document.hidden}
+function paused(){return reduced.matches||root.classList.contains('m-paused')||root.classList.contains('modal-open')||document.hidden}
 if(!hero||!canvas)return;
 const ctx=canvas.getContext('2d',{alpha:true});
 if(!ctx)return;
 let w=0,h=0,dpr=1,inView=true,raf=0,last=0,clock=0.12,px=0,py=0,tx=0,ty=0;
+let slowFrames=0,autoLite=false;
+const low=()=>economy()||autoLite;
 function resize(){
- const b=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,1.7);
+ const b=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,low()?.9:compact()?1.15:1.65);
  w=b.width;h=b.height;
  const W=Math.max(1,Math.round(w*dpr)),H=Math.max(1,Math.round(h*dpr));
  if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
@@ -67,7 +75,7 @@ function path(t,s){
          y:h*.338+Math.sin(a)*ry+Math.sin(s*9+t*.84)*h*.026+py*.48};
 }
 function pts(t){
- const nodes=[],sz=scale(),N=84;
+ const nodes=[],sz=scale(),N=low()?42:compact()?60:84;
  for(let i=0;i<=N;i++){
    const s=i/N,p=path(t,s),prev=path(t,s-.002),next=path(t,s+.002);
    const dx=prev.x-next.x,dy=prev.y-next.y,d=Math.hypot(dx,dy)||1;
@@ -141,9 +149,10 @@ function dragon(t){
  ctx.save();ctx.globalAlpha=.83;ctx.lineCap='round';ctx.lineJoin='round';
  // Broad, subtle luminous aura following the body (not a giant solid glow).
  ctx.beginPath();ns.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
- ctx.strokeStyle='#d7b26324';ctx.shadowColor='#d3b767b0';ctx.shadowBlur=18*sz;ctx.lineWidth=29*sz;ctx.stroke();ctx.shadowBlur=0;
+ ctx.strokeStyle='#d7b26324';ctx.shadowColor='#d3b767b0';ctx.shadowBlur=low()?0:compact()?5*sz:18*sz;ctx.lineWidth=29*sz;ctx.stroke();ctx.shadowBlur=0;
  // Limbs and back crest behind body.
- limb(ns[17],-1,t,sz*.84);limb(ns[53],-1,t,sz*.72);
+ const joint=f=>ns[Math.floor((ns.length-1)*f)];
+ limb(joint(.20),-1,t,sz*.84);limb(joint(.63),-1,t,sz*.72);
  for(let i=4;i<ns.length-8;i+=5){
   const p=ns[i],q=ns[Math.min(i+4,ns.length-1)],a=point(p,-1,.91),b=point(q,-1,.93);
   ctx.beginPath();ctx.moveTo(...a);ctx.quadraticCurveTo(p.x-p.nx*(p.r+sz*(9+3*Math.sin(t*1.4+i*.3)))-p.dx*7*sz,p.y-p.ny*(p.r+sz*(9+3*Math.sin(t*1.4+i*.3)))-p.dy*7*sz,...b);ctx.closePath();fillStroke('#c3a05a','#f5d28d99',.65*sz);
@@ -154,13 +163,13 @@ function dragon(t){
  ctx.fillStyle=gr;ctx.fill();ctx.strokeStyle='#edc886';ctx.lineWidth=1.55*sz;ctx.stroke();
  // Scales are drawn within the live ribbon silhouette.
  ctx.save();ctx.clip();
- const nscale=4;
+ const nscale=compact()||low()?3:4;
  for(let i=1;i<ns.length-2;i+=2){
   const p=ns[i],szr=p.r;
   if(szr<2)continue;
   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(p.dy,p.dx));ctx.lineWidth=.7*sz;
   for(let j=0;j<nscale;j++){
-    const y=(j-1.5)*szr*.48+((i%4===1)?szr*.12:0);
+    const y=(j-(nscale-1)/2)*szr*.48+((i%4===1)?szr*.12:0);
     const r=Math.max(1.8,szr*.29);
     ctx.beginPath();ctx.moveTo(-r*.36,y-r);ctx.quadraticCurveTo(-r*1.33,y,-r*.36,y+r);
     ctx.strokeStyle=(i+j)%3===0?'#f1d28b88':'#112f2b77';ctx.stroke();
@@ -171,39 +180,46 @@ function dragon(t){
  ctx.beginPath();ns.forEach((p,i)=>{const v=point(p,1,.54);i?ctx.lineTo(...v):ctx.moveTo(...v)});for(let i=ns.length-1;i>=0;i--)ctx.lineTo(...point(ns[i],1,.92));ctx.closePath();ctx.fillStyle='#d2ab6e77';ctx.fill();
  ctx.restore();
  outline(ns,-1);ctx.strokeStyle='#ffdf9bb0';ctx.lineWidth=.6*sz;ctx.stroke();
- limb(ns[22],1,t,sz*.95);limb(ns[49],1,t,sz*.85);
+ limb(joint(.26),1,t,sz*.95);limb(joint(.58),1,t,sz*.85);
  tail(ns[ns.length-1],t,sz);head(ns[0],t,sz);
  ctx.restore();
  // Gold-green wisps released along the route; small light particles, not UI.
- for(let k=0;k<24;k++){
+ for(let k=0;k<(low()?5:compact()?9:20);k++){
   const phase=(t*.095+rand(9+k*12))%1,j=Math.floor(rand(17+k*13)*(ns.length-1)),p=ns[j];
   const alpha=Math.sin(phase*pi)*.76;
   const drift=(phase*38+7)*sz,theta=rand(k*4+44)*tau;
   const x=p.x+Math.cos(theta)*drift,y=p.y+Math.sin(theta)*drift-phase*24;
   const r=(.7+rand(k*2+14)*1.6)*sz;
-  ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=k%4===0?'#b9ffce':'#ffe8a6';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=7*sz;
+  ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=k%4===0?'#b9ffce':'#ffe8a6';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=compact()||low()?0:7*sz;
   ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fill();ctx.restore();
  }
 }
 function paint(){ctx.clearRect(0,0,w,h);dragon(clock);}
 function animate(now){
- raf=0;if(!inView||paused()){last=0;paint();return;}
- if(!last)last=now;
- const delta=clamp((now-last)/1000,0,.045);last=now;clock+=delta;
- px+=(tx-px)*.055;py+=(ty-py)*.055;paint();
+ raf=0;if(!inView||paused()){last=0;return}
+ const interval=low()?50:compact()?32:0;
+ if(last&&now-last<interval-3){raf=requestAnimationFrame(animate);return}
+ const delta=last?clamp((now-last)/1000,0,.12):0;last=now;clock+=delta;
+ px+=(tx-px)*.055;py+=(ty-py)*.055;
+ const start=performance.now();paint();
+ // If the actual canvas rendering becomes expensive, lower its resolution/details.
+ if(!autoLite){
+  slowFrames=performance.now()-start>(compact()?9:13)?slowFrames+1:Math.max(0,slowFrames-1);
+  if(slowFrames>=6){autoLite=true;resize()}
+ }
  raf=requestAnimationFrame(animate);
 }
 function refresh(){
- if(!inView){if(raf)cancelAnimationFrame(raf);raf=0;last=0;return;}
+ if(!inView||document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;last=0;return;}
  resize();
  if(paused()){if(raf)cancelAnimationFrame(raf);raf=0;last=0;paint();return;}
  if(!raf){last=0;raf=requestAnimationFrame(animate)}
 }
-if('IntersectionObserver'in window)new IntersectionObserver(es=>{inView=es[0].isIntersecting;refresh()},{threshold:.015}).observe(hero);
+if('IntersectionObserver'in window)new IntersectionObserver(es=>{inView=es[0].isIntersecting;refresh()},{threshold:.015}).observe(canvas);
 if('ResizeObserver'in window)new ResizeObserver(refresh).observe(canvas);else addEventListener('resize',refresh,{passive:true});
 new MutationObserver(refresh).observe(root,{attributes:true,attributeFilter:['class']});
 document.addEventListener('visibilitychange',refresh);reduced.addEventListener?.('change',refresh);
-hero.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||paused())return;const b=canvas.getBoundingClientRect();tx=clamp((e.clientX-b.left-b.width/2)*.025,-8,8);ty=clamp((e.clientY-b.top-b.height/2)*.025,-8,8)},{passive:true});
+hero.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||paused()||compact()||low())return;const b=canvas.getBoundingClientRect();tx=clamp((e.clientX-b.left-b.width/2)*.025,-8,8);ty=clamp((e.clientY-b.top-b.height/2)*.025,-8,8)},{passive:true});
 hero.addEventListener('pointerleave',()=>{tx=ty=0},{passive:true});
 refresh();
 })();
