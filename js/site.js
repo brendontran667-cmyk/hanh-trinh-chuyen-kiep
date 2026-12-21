@@ -212,3 +212,28 @@ $$('details.faq-item summary').forEach(summary=>{
 setMotion(paused);
 })();
 
+
+/* Rescue content when a fast scroll skips an IntersectionObserver threshold. */
+(()=>{
+ const root=document.documentElement;
+ let timer=0;
+ const rescue=()=>{
+  clearTimeout(timer);
+  timer=setTimeout(()=>{
+   if(!root.classList.contains('m-enabled'))return;
+   const paused=root.classList.contains('m-paused')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+   document.querySelectorAll('.m-in:not(.m-visible)').forEach(el=>{
+    if(el.closest('.hero-v4,.top'))return;
+    const rect=el.getBoundingClientRect();
+    if(rect.bottom<=8||rect.top>=innerHeight-8)return;
+    el.style.setProperty('--m-delay','0ms');
+    el.classList.add('m-visible');
+    if(paused)el.classList.add('m-settled');
+    else setTimeout(()=>el.classList.add('m-settled'),760);
+   });
+  },100);
+ };
+ addEventListener('scroll',rescue,{passive:true});
+ addEventListener('resize',rescue,{passive:true});
+ setTimeout(rescue,120);
+})();
