@@ -62,6 +62,23 @@ if('IntersectionObserver' in window){
     for(const {target} of present){if(target.classList.contains('m-visible')){revealIO.unobserve(target);continue}const owner=target.closest('.rnode,.catalog-card,.element,.chance-card,.action,.sim-row,.condition,.point-item,.threshold-value,.setup-item,.story-point,.fact,.box-count,.faq-item,.section-head,.realm-feature-copy,.hero-copy,.hero-artcards,.hero-facts')||target.parentElement;const index=groups.get(owner)||0;groups.set(owner,index+1);reveal(target,Math.min(190,Number(target.dataset.mDelay||0)+index*30));revealIO.unobserve(target)}
  },{threshold:0.015,rootMargin:'0px 0px -14px 0px'});
 }
+// Prevent fast scrolling or browser compositing from leaving reveal targets transparent.
+let revealRescueTimer=0;
+function rescueVisibleReveals(){
+ if(paused||!root.classList.contains('m-enabled'))return;
+ const viewH=window.innerHeight||document.documentElement.clientHeight;
+ for(const el of $('.m-in:not(.m-visible)')){
+  const r=el.getBoundingClientRect();
+  if(r.bottom>0&&r.top<viewH)settle(el);
+ }
+}
+function scheduleRevealRescue(){
+ clearTimeout(revealRescueTimer);
+ revealRescueTimer=setTimeout(()=>requestAnimationFrame(rescueVisibleReveals),90);
+}
+window.addEventListener('scroll',scheduleRevealRescue,{passive:true});
+window.addEventListener('resize',scheduleRevealRescue,{passive:true});
+requestAnimationFrame(()=>requestAnimationFrame(rescueVisibleReveals));
 const introEntries=[];
 root.classList.add('m-enabled');
 for(const [el,type] of nonShell){
