@@ -191,3 +191,21 @@ button,a,summary,[role="button"]{touch-action:manipulation}
  .mobile-actions,.rpath{scroll-behavior:auto!important}
  .hero-v4 #hero-title .hero-title-inner{animation:none!important}
 }
+
+/* V5.4.1 – visual QA: compact facts, instant readable sections, clear navbar. */
+.hero-v4 .fact strong{white-space:nowrap;flex-shrink:0}
+.hero-v4 .fact span{min-width:0}
+@media(max-width:1050px){
+ .hero-v4 .fact{gap:7px;padding-inline:10px}
+ .hero-v4 .fact strong{font-size:clamp(20px,3vw,28px)}
+}
+html.compact-motion.m-enabled .m-in[data-motion="title"]{opacity:1;translate:none;scale:1;transition:none}
+html.compact-motion.m-enabled .m-in[data-motion="title"].m-visible:not(.m-settled){animation:compact-title-in 260ms ease-out both}
+@keyframes compact-title-in{from{opacity:.86;transform:translateY(4px)}to{opacity:1;transform:none}}
+.compact-motion .hero-v4 .card-fan,.economy-motion .hero-v4 .card-fan{filter:none}
+.compact-motion .top.m-scrolled,.economy-motion .top.m-scrolled{background:#122720}
+@media(max-width:650px){
+ .hero-v4 .fact strong{font-size:clamp(20px,5.6vw,24px)}
+ .hero-v4 .fact span{font-size:11px;line-height:1.35}
+}
+@media(prefers-reduced-motion:reduce){html.compact-motion.m-enabled .m-in[data-motion="title"]{animation:none!important}}
