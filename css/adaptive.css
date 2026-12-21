@@ -305,4 +305,4 @@ main>section{position:relative;isolation:isolate}
 
 
 /* V5.7.2: keep the how-to content in normal flow; its decorative canvas is absolute. */
-#luat-choi>.wrap{position:relative!important;inset:auto!important;flex:none!important}
+#luat-choi:has(>#celestial-dragon)>.wrap.wrap.wrap{position:relative!important;inset:auto!important;flex:none!important}
