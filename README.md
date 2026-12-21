@@ -1,5 +1,5 @@
 # LUÂN HỒI — Hành Trình Chuyển Kiếp
-Website giới thiệu board game dựa trên thiết kế **V5.2 Mystic Motion + Đặt hàng (2D)**.
+Website giới thiệu board game dựa trên thiết kế **V5.3 Celestial Flight (2D)**.
 
 ## Chạy local
 Không cần cài dependency. Chạy `python3 -m http.server 8000` trong thư mục chứa `index.html`, sau đó mở `http://localhost:8000`.
@@ -26,3 +26,8 @@ Hiệu ứng không dùng thư viện bên ngoài, Canvas chỉ chạy khi tươ
 - `css/shop.css` và `js/shop.js`: khu vực mua hàng responsive, chọn số lượng, tổng tiền và biểu mẫu đặt mua chính thức.
 - Biểu mẫu Google Forms được xuất bản cho khách truy cập, số lượng được điền trước. Người mua tự gửi dữ liệu qua Google Forms, không qua GitHub Pages. Google Forms chuyển phản hồi vào bảng tính riêng tư đã liên kết.
 - Website không thu tiền, không chứa thông tin đơn hoặc thông tin tài khoản ngân hàng. Xác nhận đơn và thanh toán thực hiện thủ công.
+
+## V5.3 Celestial Flight
+- CSS cải thiện dấu tiếng Việt, khoảng đệm FAQ, khung cảnh Phật, hiệu ứng ánh sáng và sương nền.
+- `js/celestial.js`: rồng phương Đông bay uốn lượn bằng Canvas 2D, vảy, bờm, sừng, móng, râu, ánh sáng; chỉ chạy khi khu vực hero đang hiển thị. Tôn trọng prefers-reduced-motion và nút tạm dừng.
+- Góp ý sử dụng Google Forms đã xuất bản; người chơi có thể gửi ẩn danh, phản hồi về Google Sheets riêng tư của nhà phát triển. Nội dung mua hàng và luật trò chơi giữ nguyên.

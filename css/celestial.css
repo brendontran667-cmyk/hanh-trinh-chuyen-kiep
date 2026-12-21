@@ -1,0 +1,238 @@
+/* LUÂN HỒI V5.3 — Celestial flight. Original artwork, accessible 2D animation. */
+
+/* No clipping of stacked Vietnamese marks: give the glyphs their full ink area.
+   The title remains an actual Vietnamese heading, not a substituted graphic. */
+.hero-v4 #hero-title {
+  font-kerning: normal;
+  line-height: 1.16;
+  margin-bottom: 19px;
+  letter-spacing: -.052em;
+}
+.hero-v4 #hero-title .hero-title-line {
+  overflow: visible;
+  display: block;
+  padding: .16em 0 .10em;
+  margin: -.16em 0 -.06em;
+  line-height: 1.18;
+}
+.hero-v4 #hero-title .hero-title-inner {
+  overflow: visible;
+  padding-block: .09em .04em;
+  margin-block: -.09em -.04em;
+  line-height: 1.18;
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+.hero-v4 #hero-title .gold {
+  display: inline-block;
+  padding: .10em .03em .04em 0;
+  margin: -.10em -.03em -.04em 0;
+  line-height: 1.18;
+}
+html.m-enabled .hero-v4 #hero-title .hero-title-inner {
+  animation: celestial-title 1000ms cubic-bezier(.16,1,.3,1) both;
+  animation-delay: var(--title-delay,90ms);
+}
+@keyframes celestial-title {
+  from {opacity:0;transform:translateY(18px)}
+  to {opacity:1;transform:translateY(0)}
+}
+
+/* FAQ: each answer now lives inside the same padded visual card. */
+.faq .faq-grid { gap: 12px 24px; }
+.faq .faq-item {
+  border: 1px solid #b8a06c72;
+  border-left: 2px solid #ba995e;
+  border-radius: 5px;
+  box-shadow: 0 4px 18px #58462b09;
+  background: linear-gradient(135deg,#fff8e3b5,#f4ebd466);
+  overflow: hidden;
+  transition: border-color .3s,background-color .3s,box-shadow .3s;
+}
+.faq .faq-item:hover { border-color:#9e8052;box-shadow:0 7px 22px #5448370f; }
+.faq .faq-item summary { padding: 17px 47px 17px 23px; }
+.faq .faq-item summary::after { top: 15px; right: 17px; }
+.faq .faq-item[open] summary { padding-bottom: 10px; }
+.faq .faq-item p { padding: 0 25px 19px 23px; line-height:1.7;overflow-wrap:anywhere; }
+
+/* Key art is framed at the top, without automatic zoom or parallax cropping.
+   The right-hand stage gives the Buddha and halo separate visual space. */
+#dai-giac-ngo { min-height: 590px; scroll-margin-top:86px;background:#122c26; }
+#dai-giac-ngo > .art {
+  inset: 0 0 0 auto;
+  width: 74%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0%;
+  transform: none!important;
+  max-width: none;
+}
+#dai-giac-ngo .final-shade {
+  background:
+    linear-gradient(90deg,#10251fee 0%,#10251ff8 23%,#142d25ed 34%,#142d2590 48%,#142d2508 70%,transparent 100%),
+    linear-gradient(0deg,#112c2677 0%,transparent 24%);
+}
+#dai-giac-ngo .final-scene-content { padding-block:66px 75px; }
+#dai-giac-ngo .final-scene-content p { max-width:430px; }
+#dai-giac-ngo .final-scene-card { right:6%;bottom:38px;width:clamp(98px,11vw,150px); }
+
+/* Scenic layers are pointer-transparent, confined to each section and behind
+   the content. The dragon itself is animated in a dedicated Canvas 2D stage. */
+.celestial-dragon {
+  position:absolute;
+  right:0;top:0;
+  width:62%;
+  height:100%;
+  z-index:1;
+  display:block;
+  pointer-events:none;
+  user-select:none;
+  opacity:.96;
+  mask-image:linear-gradient(90deg,transparent,black 13%,black 96%,transparent);
+  -webkit-mask-image:linear-gradient(90deg,transparent,black 13%,black 96%,transparent);
+}
+.celestial-veil,.celestial-glints {
+  position:absolute;inset:0;overflow:hidden;
+  pointer-events:none;user-select:none;
+}
+.celestial-veil {
+  z-index:0;
+  opacity:.9;
+  background:
+    radial-gradient(ellipse at 78% 11%,#ffdda119,transparent 37%),
+    radial-gradient(ellipse at 15% 88%,#99ddba12,transparent 55%);
+}
+.celestial-veil::before,.celestial-veil::after {
+  content:"";position:absolute;inset:-27% -17%;
+  pointer-events:none;
+}
+.celestial-veil::before {
+  background:
+    radial-gradient(ellipse at 66% 28%,#e8be6944 0%,transparent 26%),
+    radial-gradient(ellipse at 32% 67%,#56ab9a29 0%,transparent 42%),
+    radial-gradient(ellipse at 85% 78%,#edd18927 0%,transparent 29%);
+  filter:blur(30px);
+  animation:celestial-breathe 16s ease-in-out infinite alternate;
+  mix-blend-mode:screen;
+}
+.celestial-veil::after {
+  background:
+    conic-gradient(from -26deg at 78% 6%,transparent 0deg,#f6dd9520 12deg,transparent 25deg,#fff0b618 32deg,transparent 51deg,transparent 360deg);
+  mask-image:linear-gradient(180deg,black 0%,transparent 70%);
+  -webkit-mask-image:linear-gradient(180deg,black 0%,transparent 70%);
+  animation:celestial-rays 19s ease-in-out infinite alternate;
+}
+@keyframes celestial-breathe { from{transform:translate3d(-3%,5%,0) scale(1);opacity:.62} to{transform:translate3d(4%,-5%,0) scale(1.2);opacity:1} }
+@keyframes celestial-rays { from{transform:rotate(-7deg);opacity:.44}to{transform:rotate(8deg);opacity:.85} }
+.celestial-glints { z-index:1;opacity:.75; }
+.celestial-glints i {
+  position:absolute;left:var(--sx);top:var(--sy);
+  width:var(--sr);height:var(--sr);border-radius:50%;
+  background:var(--sc,#ffeac3);
+  box-shadow:0 0 7px 2px var(--sg,#f2cd7a),0 0 17px 4px #e2cc7433;
+  opacity:0;animation:celestial-star var(--st) var(--sd) ease-in-out infinite;
+}
+.celestial-glints i:nth-child(3n)::before,.celestial-glints i:nth-child(3n)::after {
+  content:"";position:absolute;top:50%;left:50%;background:var(--sc,#ffeac3);
+  width:var(--sr);height:calc(var(--sr)*5.4);translate:-50% -50%;border-radius:100%;
+}
+.celestial-glints i:nth-child(3n)::after {rotate:90deg;}
+@keyframes celestial-star {
+  0%,100% {opacity:0;transform:translate(0,10px) scale(.5)}
+  26% {opacity:.9;transform:translate(5px,0) scale(1.04)}
+  62% {opacity:.5;transform:translate(-12px,-15px) scale(.72)}
+  85% {opacity:.14;transform:translate(7px,-26px) scale(.45)}
+}
+.hero-v4 .celestial-veil { z-index:-1; }
+.hero-v4 .celestial-glints { z-index:1; mask-image:linear-gradient(90deg,transparent 12%,#000 40%); }
+.final-scene .celestial-veil { opacity:.52; }
+.celestial-light .celestial-veil { opacity:.37; }
+.celestial-light .celestial-glints { opacity:.32; }
+.celestial-light .celestial-glints i { --sc:#a87938;--sg:#bf995877; }
+.mystic-dormant .celestial-veil::before,.mystic-dormant .celestial-veil::after,
+.mystic-dormant .celestial-glints i,.celestial-hidden .celestial-veil::before,
+.celestial-hidden .celestial-veil::after,.celestial-hidden .celestial-glints i {animation-play-state:paused}
+
+/* Feedback is part of the narrative: short invitation, one real form, no fake
+   submission state. Non-JS users can open the actual public feedback form. */
+#y-kien {
+  scroll-margin-top:85px;
+  background:radial-gradient(ellipse at 17% 28%,#e8d7a9 0%,transparent 54%),linear-gradient(135deg,#f8f0dc,#e8e4cd);
+  color:#253b30;
+  padding:70px 0;
+  --scene-image:url("../assets/images/long-luan.webp");
+  --scene-mask:linear-gradient(100deg,#000 0%,transparent 75%);
+  --scene-opacity:.12;
+  --mandala-x:13%;--mandala-y:42%;--mandala-opacity:.1;
+}
+.feedback-grid {
+  display:grid;grid-template-columns:1fr minmax(300px,.85fr);align-items:center;gap:clamp(26px,7vw,95px);
+}
+.feedback-copy h2 {font-size:clamp(35px,4.4vw,60px);color:#203f33;line-height:1.08;margin-bottom:15px;max-width:620px;}
+.feedback-copy .lead {color:#5b6556;max-width:560px;line-height:1.7;}
+.feedback-card {
+  position:relative;isolation:isolate;
+  background:linear-gradient(140deg,#1c3a31,#123027);border-radius:7px;border:1px solid #b89a5e;box-shadow:0 15px 35px #102e222b;
+  color:#eedcbc;padding:28px 28px 27px;
+}
+.feedback-card::before {content:"";position:absolute;inset:6px;border:1px solid #d6bb7840;border-radius:4px;pointer-events:none;}
+.feedback-card h3 {font-size:29px;margin-bottom:14px;color:#f9e5b4;}
+.feedback-topics {display:grid;grid-template-columns:1fr 1fr;gap:9px 15px;list-style:none;margin:0 0 23px;padding:0;}
+.feedback-topics li {font-size:13px;display:flex;align-items:flex-start;gap:8px;color:#efe4c9;}
+.feedback-topics li::before {content:"✧";font-size:15px;color:#e9c477;}
+.feedback-cta {width:100%;justify-content:center;border-radius:4px;background:linear-gradient(110deg,#d8ae6b,#f4d99e);color:#231d14;white-space:normal;text-align:center}
+.feedback-card p {font-size:12px;margin-top:12px;color:#cbd2b9;line-height:1.6;}
+.feedback-panel {
+  margin-top:35px;border:1px solid #ae986b80;border-radius:7px;overflow:hidden;background:#f8f2e5;box-shadow:0 14px 34px #52452a1b;scroll-margin-top:95px;
+}
+.feedback-panel[hidden] {display:none}
+.feedback-panel:not([hidden]) {animation:feedback-appear .45s cubic-bezier(.16,1,.3,1) both}
+@keyframes feedback-appear {from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+.feedback-panel-head {display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:#1d3b31;color:#f6e7c6;padding:20px 24px;}
+.feedback-panel-head h3 {font-size:24px;}
+.feedback-panel-controls {display:flex;gap:8px;flex-wrap:wrap;}
+.feedback-panel-controls :is(a,button) {border:1px solid #b99a6275;background:transparent;color:#f2d798;cursor:pointer;border-radius:4px;padding:9px 12px;font:700 12px var(--sans)}
+.feedback-panel-controls :is(a,button):hover {background:#e0be7d;color:#23372d;}
+.feedback-panel iframe {width:100%;height:880px;border:0;display:block;background:#f3eee0;}
+.feedback-link {display:inline-block;color:#f0d08d;font-size:13px;text-decoration:underline;text-underline-offset:4px;}
+.feedback-link:hover {color:#fff1b7;}
+.feedback-footer {display:flex;flex-direction:column;align-items:flex-end;gap:8px;}
+.feedback-nav {display:none;}
+#y-kien :is(a,button):focus-visible,.feedback-link:focus-visible {outline:2px solid #d0a457;outline-offset:3px;}
+@media(max-width:950px) {
+  #dai-giac-ngo {min-height:520px}
+  #dai-giac-ngo > .art {width:78%;}
+  #dai-giac-ngo .final-shade {background:linear-gradient(90deg,#10251ffe 0%,#10251fee 29%,#10251f94 52%,transparent 83%),linear-gradient(0deg,#142b2455,transparent 26%);}
+  #dai-giac-ngo .final-scene-content p {max-width:380px;}
+}
+@media(max-width:650px) {
+  .hero-v4 #hero-title{line-height:1.15;margin-bottom:14px}
+  .hero-v4 #hero-title .hero-title-line{line-height:1.18;padding-block:.15em .08em;margin-block:-.15em -.06em}
+  .celestial-dragon {width:100%;height:350px;left:0;mask-image:linear-gradient(180deg,black 0%,black 75%,transparent);-webkit-mask-image:linear-gradient(180deg,black 0%,black 75%,transparent);}
+  .hero-v4 .celestial-glints {mask-image:linear-gradient(180deg,black 0%,black 42%,transparent 78%);}
+  #dai-giac-ngo {--buddha-stage:clamp(260px,70vw,430px);min-height:0;padding:calc(var(--buddha-stage) - 20px) 0 38px;scroll-margin-top:66px;}
+  #dai-giac-ngo > .art {width:100%;height:var(--buddha-stage);inset:0 0 auto;object-fit:cover;object-position:50% 0%;}
+  #dai-giac-ngo .final-shade {background:linear-gradient(180deg,transparent 0%,transparent calc(var(--buddha-stage) * .62),#122c2675 calc(var(--buddha-stage) * .82),#122c26 var(--buddha-stage),#122c26 100%);}
+  #dai-giac-ngo .final-scene-content {padding-block:0;position:relative;}
+  #dai-giac-ngo .final-scene-card {top:calc(var(--buddha-stage) - 112px);right:18px;bottom:auto;width:72px;}
+  .faq .faq-grid{gap:10px}
+  .faq .faq-item summary {padding:16px 42px 16px 16px;}
+  .faq .faq-item p{padding:0 17px 16px 16px;}
+  .faq .faq-item summary::after{right:12px;top:14px}
+  #y-kien{padding:49px 0;scroll-margin-top:66px}
+  .feedback-grid{grid-template-columns:1fr;gap:24px;}
+  .feedback-card{padding:23px 21px;}
+  .feedback-topics{grid-template-columns:1fr 1fr;}
+  .feedback-panel-head{padding:18px;}
+  .feedback-panel iframe {height:1120px;}
+  .feedback-footer{align-items:flex-start}
+  .feedback-nav{display:block}
+}
+@media(max-width:380px){.feedback-topics{grid-template-columns:1fr;gap:8px}}
+@media(prefers-reduced-motion:reduce) {
+  .celestial-veil::before,.celestial-veil::after,.celestial-glints i,.feedback-panel{animation:none!important}
+  .celestial-glints{display:none}
+  .celestial-dragon{opacity:.67}
+}
+html.m-paused .celestial-glints{display:none}
+@media(min-width:1101px){.feedback-nav{display:block}.top .links{gap:clamp(12px,1.65vw,25px)}}
