@@ -209,3 +209,7 @@ html.compact-motion.m-enabled .m-in[data-motion="title"].m-visible:not(.m-settle
  .hero-v4 .fact span{font-size:11px;line-height:1.35}
 }
 @media(prefers-reduced-motion:reduce){html.compact-motion.m-enabled .m-in[data-motion="title"]{animation:none!important}}
+
+@keyframes faq-answer-in{from{opacity:.74;transform:translateY(-4px)}to{opacity:1;transform:none}}
+html:not(.m-paused) .faq-item.faq-interacted[open] p{animation:faq-answer-in 200ms ease-out both!important}
+@media(prefers-reduced-motion:reduce){html .faq-item.faq-interacted[open] p{animation:none!important}}

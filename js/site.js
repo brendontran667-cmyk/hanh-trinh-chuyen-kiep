@@ -204,25 +204,10 @@ function renderSim(){
 }
 playerButtons.forEach(btn=>btn.addEventListener('click',()=>{players=Number(btn.dataset.players);renderSim()}));
 $$('.sim-step').forEach(btn=>btn.addEventListener('click',()=>{const i=Number(btn.closest('.sim-row').dataset.type);counts[i]=Math.max(0,Math.min(99,counts[i]+Number(btn.dataset.delta)));renderSim()}));$('.sim-reset').addEventListener('click',()=>{counts=[0,0,0,0];renderSim()});renderSim();
-/* 10. FAQ: smooth height in both directions, native semantics and rapid toggles. */
-const faqStates=new WeakMap();
-$$('details.faq-item').forEach(detail=>{
- const summary=$('summary',detail);if(!summary)return;
- summary.addEventListener('click',async e=>{
-   if(paused||reduced.matches||compact()||economy()||!detail.animate)return;
-   e.preventDefault();
-   const prior=faqStates.get(detail),want=prior?!prior.want:!detail.open,ticket=(prior?.ticket||0)+1;
-   const from=detail.getBoundingClientRect().height;
-   if(prior?.anim)prior.anim.cancel();
-   faqStates.set(detail,{want,ticket,anim:null});
-   detail.style.height='';detail.style.overflow='hidden';if(want)detail.open=true;
-   const to=want?detail.getBoundingClientRect().height:summary.getBoundingClientRect().height+2;
-   const a=detail.animate([{height:from+'px'},{height:to+'px'}],{duration:350,easing:EASE,fill:'forwards'});running.add(a);faqStates.set(detail,{want,ticket,anim:a});
-   if(want)play($('p',detail),[{opacity:0,translate:'0 -5px'},{opacity:1,translate:'0 0'}],{duration:320,delay:45});
-   try{await a.finished}catch{}running.delete(a);
-   if(faqStates.get(detail)?.ticket!==ticket)return;
-   detail.open=want;detail.style.height='';detail.style.overflow='';a.cancel();faqStates.delete(detail);
- });
+/* 10. FAQ: native disclosure state, compositor-only answer entrance.
+   Avoid height measurements/animations that can race during rapid touches. */
+$$('details.faq-item summary').forEach(summary=>{
+ summary.addEventListener('click',()=>summary.parentElement.classList.add('faq-interacted'));
 });
 setMotion(paused);
 })();
