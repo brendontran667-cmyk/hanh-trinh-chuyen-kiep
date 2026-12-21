@@ -44,7 +44,7 @@ function rgba(rgb,a){return 'rgba('+rgb+','+clamp(a,0,1)+')'}
 function decorateRing(cls){const n=document.createElement('div');n.className=cls;n.setAttribute('aria-hidden','true');for(let i=0;i<8;i++){const petal=document.createElement('i');petal.style.setProperty('--i',i);n.append(petal)}return n}
 /* The scenes have distinct, original artwork and low-cost ambient motifs. */
 const scenicSections=$$('main > section');
-const darkPassages=new Set(['hero-v4','realm-section','final-scene','karma','chance','closing']);
+const darkPassages=new Set(['hero-v4','realm-section','final-scene','karma','chance','closing','shop-section']);
 for(const section of scenicSections){
  const name=[...section.classList][0],dark=darkPassages.has(name);
  if(!['hero-v4','final-scene','closing'].includes(name)){const bg=document.createElement('div');bg.className='mystic-landscape';bg.setAttribute('aria-hidden','true');section.prepend(bg)}
