@@ -214,22 +214,10 @@ html.compact-motion.m-enabled .m-in[data-motion="title"].m-visible:not(.m-settle
 html:not(.m-paused) .faq-item.faq-interacted[open] p{animation:faq-answer-in 200ms ease-out both!important}
 @media(prefers-reduced-motion:reduce){html .faq-item.faq-interacted[open] p{animation:none!important}}
 
-/* V5.5 — balanced navigation, realm rail, stats and team section. */
-.top .links{align-items:center;gap:clamp(9px,1.15vw,17px)}
-.top .links a{font-size:clamp(11px,.82vw,13px);letter-spacing:0;line-height:1.25;padding:10px 2px;white-space:nowrap}
-.top .links a.active{position:relative;color:#f7d58c}
-.top .links a.active:after{content:"";position:absolute;left:10%;right:10%;bottom:2px;height:1px;background:#e2c178;box-shadow:0 0 8px #d6bd78}
-.rpath{gap:clamp(12px,1.5vw,22px);padding:12px 6px 18px;align-items:stretch}
-.rnode{box-sizing:border-box;min-width:0;overflow:visible;padding:10px;border:1px solid transparent;border-radius:4px;transition:background-color .25s ease,border-color .25s ease,box-shadow .25s ease}
-.rnode.selected{transform:none;z-index:1;border-color:#dfc47d;background:#17362c;box-shadow:0 0 18px #dfc47d1c,inset 0 0 0 1px #dfc47d25}
-.rnode .r-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px}
-.rnode .r-top span{white-space:nowrap;font-size:clamp(10px,.8vw,12px)}
-.rnode h3{font-size:clamp(20px,1.65vw,27px);line-height:1.14;letter-spacing:-.02em;margin-top:12px}
-.rnode p{line-height:1.55;overflow-wrap:anywhere}
-.hero-v4 .hero-facts{box-sizing:border-box;width:min(100%,1320px);margin-inline:auto;grid-template-columns:repeat(4,minmax(0,1fr))}
-.hero-v4 .fact{box-sizing:border-box;min-width:0;display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.15vw,17px);padding:18px clamp(18px,2vw,30px)}
-.hero-v4 .fact strong{font-size:clamp(22px,2.45vw,34px);line-height:1.05;letter-spacing:-.025em}
-.hero-v4 .fact span{min-width:0;font-size:clamp(10px,.9vw,13px);line-height:1.4;max-width:125px}
+/* Restore V5.3 composition; keep only the two requested alignment fixes. */
+.rnode{overflow:visible}
+.rnode.selected{transform:none;z-index:1;outline:1px solid #dfc47d;outline-offset:3px;background:#17362c}
+.hero-v4 .fact{gap:clamp(12px,1.2vw,18px);padding-inline:clamp(18px,2.2vw,32px)}
 .team-section{padding:clamp(55px,7vw,94px) 0;background-color:#f1e3c8}
 .team-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .team-card{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:20px;min-height:150px;padding:22px;border:1px solid #8f704b55;background:#f8eed9;box-shadow:0 12px 30px #4b39200d}
