@@ -221,7 +221,25 @@ if('IntersectionObserver'in window)new IntersectionObserver(es=>{inView=es[0].is
 if('ResizeObserver'in window)new ResizeObserver(refresh).observe(canvas);else addEventListener('resize',refresh,{passive:true});
 new MutationObserver(refresh).observe(root,{attributes:true,attributeFilter:['class']});
 document.addEventListener('visibilitychange',refresh);reduced.addEventListener?.('change',refresh);
-hero.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||paused()||compact()||low())return;const b=canvas.getBoundingClientRect();tx=clamp((e.clientX-b.left-b.width/2)*.025,-8,8);ty=clamp((e.clientY-b.top-b.height/2)*.025,-8,8)},{passive:true});
-hero.addEventListener('pointerleave',()=>{tx=ty=0},{passive:true});
+let touchPointer=null;
+const followPointer=e=>{
+ if(paused())return;
+ if(e.pointerType==='touch'&&touchPointer!==e.pointerId)return;
+ const b=canvas.getBoundingClientRect();
+ tx=clamp((e.clientX-b.left-b.width/2)*.022,-13,13);
+ ty=clamp((e.clientY-b.top-b.height/2)*.022,-13,13);
+};
+document.addEventListener('pointermove',followPointer,{passive:true});
+document.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='touch'||e.pointerType==='pen')touchPointer=e.pointerId;
+ followPointer(e);
+},{passive:true});
+const releasePointer=e=>{
+ if(e.pointerId!==touchPointer&&e.pointerType==='touch')return;
+ if(e.pointerType==='touch'||e.pointerType==='pen')touchPointer=null;
+ tx=ty=0;
+};
+document.addEventListener('pointerup',releasePointer,{passive:true});
+document.addEventListener('pointercancel',releasePointer,{passive:true});
 refresh();
 })();
