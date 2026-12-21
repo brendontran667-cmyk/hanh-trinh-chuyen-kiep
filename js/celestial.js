@@ -11,30 +11,37 @@ const tau=2*Math.PI, pi=Math.PI, clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const rand=(n)=>((Math.sin(n*128.31+9.5)*43758.5453)%1+1)%1;
 const sections=[...document.querySelectorAll('main>section')];
 const dark=['hero-v4','realm-section','final-scene','karma','chance','shop-section','closing'];
-// Let the dragon follow the page without bouncing between neighboring sections.
-if('IntersectionObserver' in window){
- let active=hero,switchTimer=0;
- const visibility=new Map(sections.map(s=>[s,0]));
- const choose=()=>[...visibility.entries()].sort((a,b)=>b[1]-a[1])[0];
- const moveTo=section=>{
-   if(!section||section===active)return;
-   active=section;active.prepend(canvas);
-   canvas.classList.toggle('dragon-on-light',!dark.some(c=>active.classList.contains(c)));
-   refresh();
- };
- const flight=new IntersectionObserver(entries=>{
-   for(const e of entries)visibility.set(e.target,e.isIntersecting?e.intersectionRatio:0);
-   const candidate=choose(),currentRatio=visibility.get(active)||0;
-   if(!candidate||candidate[0]===active||candidate[1]<.16)return;
-   if(currentRatio>=.08&&candidate[1]<currentRatio+.12)return;
-   clearTimeout(switchTimer);
-   switchTimer=setTimeout(()=>{
-     const latest=choose(),activeRatio=visibility.get(active)||0;
-     if(latest&&latest[0]!==active&&latest[1]>=.16&&(activeRatio<.08||latest[1]>activeRatio+.08))moveTo(latest[0]);
-   },220);
- },{threshold:[.08,.16,.28,.42,.58]});
- sections.forEach(s=>flight.observe(s));
-}
+// Keep the dragon attached to the section at the viewport center.
+let active=hero,scrollFrame=0;
+const moveTo=section=>{
+  if(!section||section===active)return;
+  active=section;active.prepend(canvas);
+  canvas.classList.toggle('dragon-on-light',!dark.some(c=>active.classList.contains(c)));
+  refresh();
+};
+const syncDragonSection=()=>{
+  scrollFrame=0;
+  const center=innerHeight*.5;
+  let next=sections.find(section=>{
+    const rect=section.getBoundingClientRect();
+    return rect.top<=center&&rect.bottom>center;
+  });
+  if(!next){
+    next=sections.reduce((closest,section)=>{
+      const rect=section.getBoundingClientRect();
+      const distance=center<rect.top?rect.top-center:center>rect.bottom?center-rect.bottom:0;
+      return distance<closest.distance?{section,distance}:closest;
+    },{section:hero,distance:Infinity}).section;
+  }
+  moveTo(next);
+};
+const queueDragonSection=()=>{
+  if(scrollFrame)return;
+  scrollFrame=requestAnimationFrame(syncDragonSection);
+};
+addEventListener('scroll',queueDragonSection,{passive:true});
+addEventListener('resize',queueDragonSection,{passive:true});
+syncDragonSection();
 function decorate(section,idx){
   if(section.dataset.celestialDecorated)return;section.dataset.celestialDecorated='true';
   const veil=document.createElement('div');veil.className='celestial-veil';veil.setAttribute('aria-hidden','true');section.prepend(veil);
