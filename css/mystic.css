@@ -164,3 +164,18 @@ html.m-paused .mystic-mist,html.m-paused .spell-canvas,html.m-paused #spell-stag
 [data-spell="blessing"]{--spell-rgb:248 174 192;--spell-tone:#fcd1df}
 [data-spell="thread"]{--spell-rgb:215 141 196;--spell-tone:#f3bce7}
 [data-spell="insight"]{--spell-rgb:211 233 185;--spell-tone:#eafbcf}
+/* Final alignment pass: preserve the entire printed card at every breakpoint. */
+.spell-display{display:flex;align-items:center;justify-content:center}
+.spell-display .card-img{flex:0 0 auto;min-height:0;max-height:calc(100% - 24px);object-fit:contain;margin:0}
+.catalog-card .card-img{height:204px;max-height:calc(100% - 24px)}
+.chance-card .card-img{height:184px;max-height:calc(100% - 24px)}
+.element:nth-child(n) .element-art{background:radial-gradient(ellipse at 50% 43%,rgb(var(--spell-rgb,225 182 102)/.43),transparent 69%),linear-gradient(140deg,#172c25,#1f3b30 50%,#10251e)}
+.spell-display .mystic-circle{inset:auto;top:50%;left:50%;width:min(66%,190px);height:auto;translate:-50% -50%;aspect-ratio:1;box-shadow:inset 0 0 0 7px #f4d59b0c,0 0 0 8px rgb(var(--spell-rgb,225 182 102)/.12)}
+#card-dialog .modal-close{position:absolute;left:auto;top:13px;right:13px}
+#card-dialog.spell-modal .modal-art{background:radial-gradient(ellipse at 50% 50%,rgb(var(--spell-rgb,225 182 102)/.25),#0e221cbe 59%,#091d17e8),url("../assets/images/long-luan.webp") center/cover}
+#card-dialog.spell-modal .spell-gateway{border-color:rgb(var(--spell-rgb,225 182 102)/.91);box-shadow:0 0 33px rgb(var(--spell-rgb,225 182 102)/.46),inset 0 0 38px rgb(var(--spell-rgb,225 182 102)/.25);inset:auto;top:50%;left:50%;translate:-50% -50%;transform:none}
+#card-dialog.spell-modal .spell-gateway::before{border-color:rgb(var(--spell-rgb,225 182 102)/.9)}
+#card-dialog.spell-modal .spell-gateway i{border-color:rgb(var(--spell-rgb,225 182 102)/.43)}
+.hero-v4 .hero-title-inner .gold{background:linear-gradient(110deg,#ffe9ad,#d7a756 65%,#fdd88d);background-clip:text;-webkit-background-clip:text;color:transparent}
+@media(max-width:1000px){.catalog-card .card-img{height:172px}.chance-card .card-img{height:168px}}
+@media(max-width:650px){.catalog-card .card-img{height:160px}.chance-card .card-img{height:142px}#card-dialog .modal-close{top:8px;right:8px}.spell-display .mystic-circle{width:min(80%,155px)}}

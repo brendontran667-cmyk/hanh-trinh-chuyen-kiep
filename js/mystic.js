@@ -85,7 +85,7 @@ class Field{
   this.stop();
   const p=preset(type),small=mode==='hover',mobile=innerWidth<650,n=Math.max(15,Math.round(p.n*(small?.43:mobile?.71:1)));
   const parts=Array.from({length:n},(_,i)=>({a:rng(0,TAU),r:rng(.63,1.2),v:rng(.65,1.55),z:rng(.45,1.3),sz:rng(1.1,3.9)*(small?.75:1),delay:rng(0,.26),phase:rng(0,TAU),spin:rng(-5,5),id:i}));
-  this.castData={target,p,type,mode,parts,start:performance.now(),duration:small?880:mode==='scene'?1300:p.life};
+  this.castData={target,p,type,mode,parts,start:performance.now(),duration:small?1100:mode==='scene'?1850:p.life+1050};
   this.raf=requestAnimationFrame(t=>this.frame(t))
  }
  resize(){
@@ -101,7 +101,7 @@ class Field{
   const elapsed=now-d.start,t=elapsed/d.duration;if(t>=1){this.stop();return}
   const box=d.target.getBoundingClientRect(),x=box.left+box.width/2-rect.left,y=box.top+box.height/2-rect.top;
   if(box.bottom<0||box.top>innerHeight||box.right<0||box.left>innerWidth){this.stop();return}
-  const ctx=this.ctx,rx=Math.max(39,box.width*.57),ry=Math.max(45,box.height*.52),fade=Math.sin(Math.PI*clamp(t,0,1))*.9;
+  const ctx=this.ctx,rx=Math.max(39,box.width*.57),ry=Math.max(45,box.height*.52),fade=Math.pow(Math.sin(Math.PI*clamp(t,0,1)),.68);
   ctx.clearRect(0,0,this.w,this.h);
   ctx.save();ctx.translate(x,y);ctx.globalCompositeOperation='lighter';
   this.rings(ctx,d,t,rx,ry,fade);
@@ -118,7 +118,7 @@ class Field{
  rings(ctx,d,t,rx,ry,fade){
   const {p,mode}=d,rgb=p.rgb,small=mode==='hover',s=small?.67:1,amp=small?.54:1;
   const f=fade*amp,rot=t*TAU*.4;
-  ctx.shadowColor=rgba(rgb,.7);ctx.shadowBlur=small?5:12;
+  ctx.shadowColor=rgba(rgb,.7);ctx.shadowBlur=small?6:17;
   const rr=(mul=1,alpha=.5,width=1,start=0,end=TAU,angle=0)=>this.ring(ctx,rx*mul,ry*mul,alpha*f,rgb,width,start,end,angle);
   // Distinct motion language for each type. Lines are fine, away from card copy.
   switch(p.orbit){
@@ -169,7 +169,7 @@ class Field{
   if(['ember','shadow','spark','star'].includes(form))y-=u*ry*.3*p.z;
   if(form==='drop'||form==='sand'||form==='stone')y+=u*ry*.48*p.z;
   if(form==='leaf')x+=Math.sin(u*TAU+p.phase)*rx*.08;
-  const sz=p.sz*(.75+.45*life),alpha=life*(hover?.65:.88);
+  const sz=p.sz*(.75+.45*life),alpha=Math.pow(life,.65)*(hover?.72:.98);
   ctx.save();ctx.translate(x,y);ctx.rotate(p.phase+p.spin*u);ctx.fillStyle=rgba(rgb,alpha);ctx.strokeStyle=rgba(rgb,alpha);ctx.lineWidth=1;
   if(!hover){ctx.shadowColor=rgba(rgb,.8);ctx.shadowBlur=form==='shadow'?13:5}
   switch(form){
@@ -205,7 +205,7 @@ function modalCast(){
  if(!activeSpell||!dialog.open||paused())return;
  clearTimeout(modalCastTimer);dialog.classList.remove('mystic-casting');void gateway.offsetWidth;dialog.classList.add('mystic-casting');
  modalField.cast(modalImage,activeSpell,'full');
- modalCastTimer=setTimeout(()=>dialog.classList.remove('mystic-casting'),2200)
+ modalCastTimer=setTimeout(()=>dialog.classList.remove('mystic-casting'),3300)
 }
 function setReplay(){replay.hidden=!activeSpell||paused()}
 replay.addEventListener('click',modalCast);
