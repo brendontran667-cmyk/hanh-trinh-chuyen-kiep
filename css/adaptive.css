@@ -284,3 +284,17 @@ main>section:has(>#celestial-dragon)>.celestial-glints,
 main>section:has(>#celestial-dragon)>.celestial-veil,
 main>section:has(>#celestial-dragon)>.mystic-mist,
 main>section:has(>#celestial-dragon)>.motion-embers{inset:0!important;width:100%!important;height:100%!important}
+
+
+/* V5.7: scroll-safe content and a lighter mobile motion budget. */
+html.m-enabled .m-in:not(.hero-title-inner){opacity:1;translate:none;scale:1}
+@media(max-width:1050px),(pointer:coarse){
+ html.m-enabled .m-in:not(.hero-title-inner){transition:none!important}
+ .celestial-glints i:nth-child(n+5){display:none}
+ .mystic-mandala::after,.product-visual .halo::before,.product-visual .halo::after,.shop-aura::before,.shop-aura::after{animation:none!important}
+ .hero-v4 .float-card,.shop-visual .shop-pack{animation-duration:12s}
+}
+@media(max-width:650px){
+ .hero-v4 .hero-rings,.product-visual .halo{box-shadow:none}
+ .action:hover,.condition:hover,.point-item:hover,.setup-item:hover,.turn-band:hover,.box-count:hover,.penalty:hover,.chip:hover{translate:none}
+}
