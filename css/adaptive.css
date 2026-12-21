@@ -277,3 +277,10 @@ main>section:has(>#celestial-dragon)>.hero-facts{position:relative;z-index:3}
  main>section:has(>#celestial-dragon)>:not(#celestial-dragon).hero-picture{inset:0 0 auto;width:100%;height:clamp(400px,99vw,540px)}
  main>section:has(>#celestial-dragon)>.hero-picture .hero-back{object-position:50% 22%}
 }
+
+/* V4 layout correction: keep every decorative canvas/overlay out of the flex flow. */
+main>section:has(>#celestial-dragon)>:not(#celestial-dragon):not(.hero-content):not(.hero-facts){position:absolute!important;flex:none!important}
+main>section:has(>#celestial-dragon)>.celestial-glints,
+main>section:has(>#celestial-dragon)>.celestial-veil,
+main>section:has(>#celestial-dragon)>.mystic-mist,
+main>section:has(>#celestial-dragon)>.motion-embers{inset:0!important;width:100%!important;height:100%!important}
