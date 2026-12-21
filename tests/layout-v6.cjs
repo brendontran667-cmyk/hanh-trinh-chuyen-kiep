@@ -13,7 +13,8 @@ const url='http://127.0.0.1:8123/';
  try{
  const p=await ctx.newPage(),errors=[],bad=[];p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.url().startsWith(url)&&r.status()>=400)bad.push(r.url())});
  await p.route('https://www.gstatic.com/**',route=>route.abort()); await p.route('https://docs.google.com/forms/**',route=>route.fulfill({contentType:'text/html',body:'<p>Form fixture</p>'}));
- await p.goto(url,{waitUntil:'domcontentloaded'}); await p.evaluate(()=>document.fonts.ready);
+ await p.goto(url+'#gioi-thieu',{waitUntil:'domcontentloaded'}); await p.evaluate(()=>document.fonts.ready);
+ await p.waitForFunction(()=>document.querySelector('#gioi-thieu').matches('.hero')&&scrollY<5);assert.equal(await p.locator('#main-nav a').first().getAttribute('href'),'#the-gioi');
  const result=await p.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,sections:[...document.querySelectorAll('main>section')].map(s=>{const r=s.getBoundingClientRect(),w=s.querySelector(':scope>.wrap'),wr=w.getBoundingClientRect();return{id:s.id,top:r.top+scrollY,bottom:r.bottom+scrollY,wrapTop:wr.top+scrollY,wrapBottom:wr.bottom+scrollY,position:getComputedStyle(w).position}})}));
  assert(result.scroll<=result.width+1,JSON.stringify(result));for(let i=0;i<result.sections.length;i++){const s=result.sections[i];assert(s.position!=='absolute');assert(s.wrapTop>=s.top-1&&s.wrapBottom<=s.bottom+1,s.id);if(i)assert(s.top>=result.sections[i-1].bottom-1,s.id)}
  for(const s of result.sections){await p.evaluate(y=>scrollTo(0,y),s.top);await p.waitForTimeout(30)}

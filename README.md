@@ -9,3 +9,5 @@ Website mới được xây dựng độc lập từ thiết kế V4. HTML trìn
 - Kiểm tra: tests/layout-v6.cjs, Chromium và WebKit, 320–1920px. GitHub Pages deploy từ main.
 
 Để xem local: python3 -m http.server 8123
+
+V6.2: Trang mở đầu giữ anchor #gioi-thieu (giới thiệu chi tiết ở #the-gioi). Ánh sáng và hạt linh khí chỉ animate trong section đang thấy; hiệu ứng thẻ theo màu; rồng điều hướng giới hạn vận tốc và độ cong giữa từng đốt, cổ dùng chung tiếp tuyến với thân.

@@ -15,12 +15,30 @@
  addEventListener('scroll',scheduleScroll,{passive:true});addEventListener('resize',scheduleScroll,{passive:true});refreshNav();
  const dialog=$('#card-dialog'),modalArt=$('.modal-art'),spell=$('.spell'),modalImage=$('#modal-image');
  const colors={gold:'#ffcf74',violet:'#c6a4ff',jade:'#7ee6ad',lotus:'#ffb4d2',water:'#7cdaff',fire:'#ff985c',silver:'#dceeff',earth:'#e3b774'};
- let trigger=null,castTimer=0;
- function cast(){if(paused||reduced.matches)return;clearTimeout(castTimer);spell.classList.remove('active');modalArt.classList.remove('cast');requestAnimationFrame(()=>{if(!dialog.open)return;spell.classList.add('active');modalArt.classList.add('cast');castTimer=setTimeout(()=>{spell.classList.remove('active');modalArt.classList.remove('cast')},900)})}
+ let trigger=null,castTimer=0,castFrame=0;
+ // Every card has the same accessible inspection flow, with its own elemental light.
+ const particleField=$('.spell-particles');
+ for(let i=0;i<12;i++){const mote=document.createElement('i');mote.style.setProperty('--a',i*30+'deg');mote.style.setProperty('--delay',(i%4)*42+'ms');particleField.append(mote)}
+ // Low-density, section-local ambience; only visible sections animate.
+ const ambientSections=$$('main>section');
+ const ambientObserver='IntersectionObserver' in window?new IntersectionObserver(entries=>entries.forEach(e=>e.target.classList.toggle('ambient-visible',e.isIntersecting)),{threshold:0}):null;
+ for(const section of ambientSections){
+  const layer=document.createElement('div');layer.className='ambient-field';layer.setAttribute('aria-hidden','true');
+  if(section.classList.contains('hero')){layer.classList.add('hero-field');const light=document.createElement('i');light.className='wheel-light';layer.append(light)}
+  const count=section.classList.contains('hero')?12:5;
+  for(let i=0;i<count;i++){const mote=document.createElement('i');mote.className='ambient-mote';mote.style.setProperty('--x',((i*37+19)%93+3)+'%');mote.style.setProperty('--y',((i*23+17)%87+4)+'%');mote.style.setProperty('--d',5.5+(i%5)*1.2+'s');mote.style.setProperty('--lag',-(i%7)*.83+'s');mote.style.setProperty('--size',(i%4===0?6:3)+'px');layer.append(mote)}
+  section.prepend(layer);if(ambientObserver)ambientObserver.observe(section);else section.classList.add('ambient-visible');
+ }
+ function cast(){
+  if(paused||reduced.matches)return;clearTimeout(castTimer);cancelAnimationFrame(castFrame);
+  spell.classList.remove('active');modalArt.classList.remove('cast');
+  // Separate the removal and replay by a frame without synchronous layout reads.
+  castFrame=requestAnimationFrame(()=>{castFrame=requestAnimationFrame(()=>{if(!dialog.open||paused)return;spell.classList.add('active');modalArt.classList.add('cast');castTimer=setTimeout(()=>{spell.classList.remove('active');modalArt.classList.remove('cast')},1350)})});
+ }
  function openCard(data,source){trigger=source;modalImage.src='./assets/images/'+data.art;modalImage.alt=data.title;$('#modal-title').textContent=data.title;$('#modal-meta').textContent=data.meta;$('#modal-text').textContent=data.desc;modalArt.style.setProperty('--spell',colors[data.tone]||colors.gold);modalArt.dataset.tone=data.tone||'gold';if(!dialog.open)dialog.showModal();cast()}
  document.addEventListener('click',e=>{const b=e.target.closest('.art-button[data-art]');if(b)openCard(b.dataset,b)});
  $('.modal-close').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
- dialog.addEventListener('close',()=>{clearTimeout(castTimer);spell.classList.remove('active');modalArt.classList.remove('cast');trigger?.focus({preventScroll:true});trigger=null});
+ dialog.addEventListener('close',()=>{clearTimeout(castTimer);cancelAnimationFrame(castFrame);spell.classList.remove('active');modalArt.classList.remove('cast');trigger?.focus({preventScroll:true});trigger=null});
  $('#spell-replay').addEventListener('click',cast);
  const realms=$$('.realm-item'),realmBg=$('#realm-bg'),realmCard=$('#realm-card'),bgList=['canh-dia-nguc-7fc2aba8.webp','canh-dia-nguc-7fc2aba8.webp','banh-xe-luan-hoi-phat-sang-tren-quan-the-nui-va-den-dai-bd4ea583.webp','banh-xe-luan-hoi-phat-sang-tren-quan-the-nui-va-den-dai-bd4ea583.webp','artwork-a-tu-la-637efefb.webp','canh-gioi-giai-thoat-16df4faa.webp','canh-gioi-phat-253b2e6e.webp'];
  let realmIndex=0;
@@ -44,27 +62,36 @@
  const headArt=new Image();
  headArt.decoding='async';
  headArt.src='./assets/images/celestial-dragon-head.webp?v=1';
- let w=0,h=0,points=[],raf=0,lastPaint=0,lastInput=0,tx=0,ty=0,alpha=0,heading=0,faceUp=1,compact=false,unit=1;
+ let w=0,h=0,points=[],raf=0,lastPaint=0,lastInput=0,lastPointer=0,tx=0,ty=0,alpha=0,heading=-.24,speed=0,headRoll=1,compact=false,unit=1,lastOpacity=-1;
  const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
  const mix=(a,b,k)=>a+(b-a)*k;
  const TAU=Math.PI*2;
+ function angleDelta(a,b){return Math.atan2(Math.sin(a-b),Math.cos(a-b))}
  function resize(){
   if(!ctx)return;
+  const oldW=w,oldH=h;
   w=innerWidth;h=innerHeight;compact=matchMedia('(pointer:coarse)').matches||w<=760;
   const dpr=Math.min(devicePixelRatio||1,compact?1:1.25);
   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
   ctx.setTransform(dpr,0,0,dpr,0,0);
   unit=compact?clamp(w/500,.66,.9):clamp(w/1200,.85,1.24);
-  tx=w*.78;ty=h*.32;
-  const count=compact?28:43,gap=10*unit;
-  points=Array.from({length:count},(_,i)=>({x:tx-i*gap*.9,y:ty+Math.sin(i*.22)*34*unit+i*gap*.1}));
-  heading=0;faceUp=1;clear();
+  const count=compact?31:45,gap=10*unit;
+  if(!points.length||Math.abs(w-oldW)>120||points.length!==count){
+   tx=w*.77;ty=h*.36;heading=-.24;speed=0;headRoll=1;
+   points=Array.from({length:count},(_,i)=>({x:tx-i*gap*Math.cos(heading),y:ty-i*gap*Math.sin(heading)+Math.sin(i*.16)*24*unit}));
+  }else{
+   // Mobile browser chrome changes viewport height while scrolling. Keep the spine.
+   tx=clamp(tx,40,w-40);ty=clamp(ty,40,h-40);
+   if(oldH!==h){const shift=clamp(points[0].y,40,h-40)-points[0].y;points.forEach(p=>p.y+=shift)}
+  }
+  if(!paused&&alpha>0)render(performance.now());
  }
- function clear(){if(raf)cancelAnimationFrame(raf);raf=0;alpha=0;ctx?.clearRect(0,0,w,h)}
- function start(){if(!ctx||paused||reduced.matches||document.hidden||dialog.open)return;if(!raf)raf=requestAnimationFrame(frame)}
+ function clear(){if(raf)cancelAnimationFrame(raf);raf=0;alpha=0;lastPaint=0;lastOpacity=-1;ctx?.clearRect(0,0,w,h);canvas.style.setProperty('--dragon-alpha','0')}
+ function start(){if(!ctx||paused||reduced.matches||document.hidden||dialog.open)return;if(!raf){lastPaint=0;raf=requestAnimationFrame(frame)}}
  function widthAt(i){
   const t=i/(points.length-1);
-  return unit*(2.1+12.8*Math.pow(1-t,.62)+3*Math.sin(t*Math.PI));
+  // A narrow neck expands into the shoulders; the sprite overlaps its leading edge.
+  return unit*(2.1+12.8*Math.pow(1-t,.72)+3*Math.sin(t*Math.PI)-5.5*Math.exp(-i*.33));
  }
  function tangent(i){
   const a=points[Math.max(0,i-1)],b=points[Math.min(points.length-1,i+1)];
@@ -103,87 +130,103 @@
   ctx.beginPath();ctx.moveTo(-1,0);ctx.quadraticCurveTo(-19,-2,-33,0);ctx.strokeStyle='#efd293';ctx.lineWidth=.8;ctx.stroke();ctx.restore();
  }
  function drawHead(){
-  const head=points[0];
-  const size=unit*(compact?138:165);
-  ctx.save();ctx.translate(head.x,head.y);ctx.rotate(heading);ctx.scale(1,faceUp);
+  const head=points[0],t=tangent(0),angle=Math.atan2(t.y,t.x);
+  const size=unit*(compact?141:162);
+  ctx.save();ctx.translate(head.x,head.y);ctx.rotate(angle);ctx.scale(1,Math.sign(headRoll||1)*Math.max(.15,Math.abs(headRoll)));
   if(headArt.complete&&headArt.naturalWidth){
    const sw=size,sh=size*headArt.naturalHeight/headArt.naturalWidth;
-   ctx.drawImage(headArt,-sw*.29,-sh*.77,sw,sh);
+   // Art neck center (approx 128,184 of the 440x220 sprite), its axis points
+   // diagonally up-right. Rotate about the neck rather than the snout.
+   // The same first spine tangent drives both the neck ribbon and the sprite.
+   ctx.rotate(.46);
+   ctx.drawImage(headArt,-sw*(128/440),-sh*(184/220),sw,sh);
   }else{
-   // Safe fallback remains available while the small WebP loads.
    ctx.scale(unit,unit);ctx.fillStyle='#3c6550';ctx.strokeStyle='#edc986';ctx.lineWidth=1.5;
-   ctx.beginPath();ctx.moveTo(-19,-12);ctx.quadraticCurveTo(-6,-22,11,-11);ctx.lineTo(28,-4);ctx.lineTo(25,5);ctx.lineTo(10,9);ctx.quadraticCurveTo(-3,20,-19,10);ctx.closePath();ctx.fill();ctx.stroke();
-   ctx.beginPath();ctx.moveTo(-6,-12);ctx.quadraticCurveTo(-7,-25,-21,-29);ctx.moveTo(3,-14);ctx.quadraticCurveTo(4,-26,-7,-31);ctx.moveTo(25,-2);ctx.quadraticCurveTo(40,-15,48,-6);ctx.moveTo(25,3);ctx.quadraticCurveTo(40,14,48,8);ctx.stroke();
-   ctx.fillStyle='#fbe6ac';ctx.beginPath();ctx.arc(10,-5,2.5,0,TAU);ctx.fill();
+   ctx.beginPath();ctx.moveTo(-12,-9);ctx.quadraticCurveTo(0,-19,18,-11);ctx.lineTo(36,-4);ctx.lineTo(32,5);ctx.lineTo(14,10);ctx.quadraticCurveTo(0,17,-12,9);ctx.closePath();ctx.fill();ctx.stroke();
+   ctx.beginPath();ctx.moveTo(0,-12);ctx.quadraticCurveTo(-1,-25,-15,-29);ctx.moveTo(9,-14);ctx.quadraticCurveTo(10,-26,-1,-31);ctx.moveTo(32,-2);ctx.quadraticCurveTo(47,-15,55,-6);ctx.moveTo(32,3);ctx.quadraticCurveTo(47,14,55,8);ctx.stroke();
+   ctx.fillStyle='#fbe6ac';ctx.beginPath();ctx.arc(15,-5,2.5,0,TAU);ctx.fill();
   }
   ctx.restore();
  }
  function render(now){
-  ctx.clearRect(0,0,w,h);ctx.globalAlpha=alpha;
+  ctx.clearRect(0,0,w,h);ctx.globalAlpha=1;
+  // Apply fading once to the entire composited dragon, not its overlapping parts.
+  if(Math.abs(alpha-lastOpacity)>.018){canvas.style.setProperty('--dragon-alpha',alpha.toFixed(2));lastOpacity=alpha}
   ctx.lineJoin='round';ctx.lineCap='round';
-  const left=[],right=[],normals=[];
+  const left=[],right=[],normals=[],rolls=[];
   for(let i=0;i<points.length;i++){
-   const p=points[i],t=tangent(i),r=widthAt(i);normals.push(t);
+   const p=points[i],t=tangent(i),r=widthAt(i);normals.push(t);rolls.push(i===0?headRoll:clamp(t.x/.48,-1,1));
    left.push({x:p.x+t.nx*r,y:p.y+t.ny*r});right.push({x:p.x-t.nx*r,y:p.y-t.ny*r});
   }
+  // Extend the neck under the opaque art, creating a seamless overlap.
+  const neck=points[0],nt=normals[0],nr=widthAt(0);
+  const neckLeft={x:neck.x+nt.x*18*unit+nt.nx*nr*.20,y:neck.y+nt.y*18*unit+nt.ny*nr*.20};
+  const neckRight={x:neck.x+nt.x*18*unit-nt.nx*nr*.20,y:neck.y+nt.y*18*unit-nt.ny*nr*.20};
   // Limb and tail behind the long, tapered ribbon.
   drawTail();drawFoot(Math.floor(points.length*.23),1);drawFoot(Math.floor(points.length*.42),-1);drawFoot(Math.floor(points.length*.65),1);
   // Antique gold dorsal fins follow the curvature.
   ctx.fillStyle='#bd9653';ctx.strokeStyle='#edd190';ctx.lineWidth=.7*unit;
   for(let i=3;i<points.length-3;i+=2){
-   const p=right[i],t=normals[i],r=widthAt(i),tip=r*.72+3*unit;
+   const t=normals[i],r=widthAt(i),roll=rolls[i];if(Math.abs(roll)<.18)continue;const p={x:points[i].x-t.nx*r*roll,y:points[i].y-t.ny*r*roll},tip=(r*.72+3*unit)*roll;
    ctx.beginPath();ctx.moveTo(p.x+t.x*3*unit,p.y+t.y*3*unit);
    ctx.quadraticCurveTo(p.x-t.nx*tip-t.x*7*unit,p.y-t.ny*tip-t.y*7*unit,p.x-t.x*11*unit,p.y-t.y*11*unit);ctx.closePath();ctx.fill();ctx.stroke();
   }
   // Jade body with warm gold rim and softer belly.
   const head=points[0],tail=points[points.length-1],g=ctx.createLinearGradient(head.x,head.y,tail.x,tail.y);
   g.addColorStop(0,'#25493b');g.addColorStop(.33,'#52755b');g.addColorStop(.68,'#315746');g.addColorStop(1,'#9a9058');
-  ribbon(left,right);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#9a703e';ctx.lineWidth=2.4*unit;ctx.stroke();ctx.strokeStyle='#e0be76';ctx.lineWidth=.9*unit;ctx.stroke();
-  const bellyInner=points.map((p,i)=>({x:p.x+normals[i].nx*widthAt(i)*.42,y:p.y+normals[i].ny*widthAt(i)*.42}));
-  ribbon(left,bellyInner);ctx.fillStyle='#c4a66c';ctx.fill();ctx.strokeStyle='#d9be87';ctx.lineWidth=.6*unit;ctx.stroke();
+  ribbon([neckLeft,...left],[neckRight,...right]);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#9a703e';ctx.lineWidth=2.4*unit;ctx.stroke();ctx.strokeStyle='#e0be76';ctx.lineWidth=.9*unit;ctx.stroke();
+  const bellyOuter=points.map((p,i)=>({x:p.x+normals[i].nx*widthAt(i)*rolls[i],y:p.y+normals[i].ny*widthAt(i)*rolls[i]}));
+  const bellyInner=points.map((p,i)=>({x:p.x+normals[i].nx*widthAt(i)*rolls[i]*.42,y:p.y+normals[i].ny*widthAt(i)*rolls[i]*.42}));
+  ribbon(bellyOuter,bellyInner);ctx.fillStyle='#c4a66c';ctx.fill();ctx.strokeStyle='#d9be87';ctx.lineWidth=.6*unit;ctx.stroke();
   // Small interlocking scale motifs; no expensive shadows or filters per frame.
   ctx.strokeStyle='#e0bf79';ctx.lineWidth=.65*unit;ctx.beginPath();
   for(let i=2;i<points.length-3;i++){
    const p=points[i],t=normals[i],r=widthAt(i),d=4.5*unit;
    for(let band of [-.48,.02]){
-    const bx=p.x+t.nx*r*band,by=p.y+t.ny*r*band;
+    const bx=p.x+t.nx*r*band*rolls[i],by=p.y+t.ny*r*band*rolls[i];
     ctx.moveTo(bx+t.nx*r*.25+t.x*d,by+t.ny*r*.25+t.y*d);
     ctx.quadraticCurveTo(bx-t.x*d*1.7,by-t.y*d*1.7,bx-t.nx*r*.25+t.x*d,by-t.ny*r*.25+t.y*d);
    }
-   const a=bellyInner[i],b=left[i];
+   const a=bellyInner[i],b=bellyOuter[i];
    ctx.moveTo(a.x,a.y);ctx.quadraticCurveTo((a.x+b.x)/2-t.x*3*unit,(a.y+b.y)/2-t.y*3*unit,b.x,b.y);
   }ctx.stroke();
-  ctx.beginPath();smoothLine(right.map((p,i)=>({x:mix(p.x,points[i].x,.23),y:mix(p.y,points[i].y,.23)})));ctx.strokeStyle='#e9d099';ctx.lineWidth=1.2*unit;ctx.stroke();
+  ctx.beginPath();smoothLine(points.map((p,i)=>({x:p.x-normals[i].nx*widthAt(i)*rolls[i]*.77,y:p.y-normals[i].ny*widthAt(i)*rolls[i]*.77})));ctx.strokeStyle='#e9d099';ctx.lineWidth=1.2*unit;ctx.stroke();
   // A sparse trail of gilded motes, integrated in the same canvas.
   ctx.fillStyle='#e9c47c';
-  for(let i=4;i<points.length;i+=7){const p=points[i],t=normals[i],phase=now*.0014+i*.7;const a=(Math.sin(phase)+1)*.5;ctx.globalAlpha=alpha*(.22+a*.36);ctx.beginPath();ctx.arc(p.x-t.nx*(widthAt(i)+10*unit),p.y-t.ny*(widthAt(i)+10*unit),1.1*unit+a*.8*unit,0,TAU);ctx.fill()}
-  ctx.globalAlpha=alpha;drawHead();ctx.globalAlpha=1;
+  for(let i=4;i<points.length;i+=7){const p=points[i],t=normals[i],phase=now*.0014+i*.7;const a=(Math.sin(phase)+1)*.5;ctx.globalAlpha=.22+a*.36;ctx.beginPath();ctx.arc(p.x-t.nx*(widthAt(i)+10*unit),p.y-t.ny*(widthAt(i)+10*unit),1.1*unit+a*.8*unit,0,TAU);ctx.fill()}
+  ctx.globalAlpha=1;drawHead();ctx.globalAlpha=1;
  }
  function frame(now){
   raf=0;
   if(paused||reduced.matches||document.hidden||dialog.open){clear();return}
-  if(now-lastPaint<(compact?50:32)){raf=requestAnimationFrame(frame);return}
-  const dt=lastPaint?Math.min(80,now-lastPaint):33;lastPaint=now;
-  const idle=now-lastInput,settled=idle>2400;
-  // Fade to a still illustration after movement; leave no continuous animation task.
-  const goal=settled?.34:1;
-  alpha=mix(alpha,goal,Math.min(1,dt/240));
-  const head=points[0],dx=tx-head.x,dy=ty-head.y;
-  if(Math.hypot(dx,dy)>1.5){
-   const desired=Math.atan2(dy,dx),diff=Math.atan2(Math.sin(desired-heading),Math.cos(desired-heading));
-   heading+=diff*Math.min(.23,dt/175);
-   if(Math.cos(heading)>.30)faceUp=1;else if(Math.cos(heading)<-.30)faceUp=-1;
-  }
-  const k=1-Math.pow(.84,dt/32);head.x+=dx*k;head.y+=dy*k;
+  if(lastPaint&&now-lastPaint<(compact?50:32)){raf=requestAnimationFrame(frame);return}
+  const dt=lastPaint?Math.min(65,now-lastPaint):33;lastPaint=now;
+  const sec=dt/1000,head=points[0],dx=tx-head.x,dy=ty-head.y,distance=Math.hypot(dx,dy);
+  const idle=now-lastInput,settled=(distance<6&&idle>1400)||idle>8200;
+  const goal=settled?.67:1;
+  alpha=mix(alpha,goal,1-Math.exp(-sec*4));
+  // The head moves at a bounded speed, with acceleration and limited steering.
+  // Every joint is exactly one gap behind the previous one: no stretching/collapse.
+  const desired=Math.atan2(dy,dx),delta=angleDelta(desired,heading);
+  if(distance>5&&!settled)heading+=clamp(delta,-1.65*sec,1.65*sec);
+  const targetSpeed=settled?0:Math.min((compact?88:132)*unit,Math.max(0,distance-4)*1.1)*Math.max(0,Math.cos(delta));
+  speed=mix(speed,targetSpeed,1-Math.exp(-sec*2.8));
+  const travel=Math.min(distance,speed*sec);head.x+=Math.cos(heading)*travel;head.y+=Math.sin(heading)*travel;
+  headRoll=mix(headRoll,clamp(Math.cos(heading)/.48,-1,1),1-Math.exp(-sec*7));
   const gap=10*unit;
+  let spineAngle=heading+Math.PI;
   for(let i=1;i<points.length;i++){
-   const p=points[i],prev=points[i-1],vx=p.x-prev.x,vy=p.y-prev.y,len=Math.hypot(vx,vy)||1;
-   let x=prev.x+vx/len*gap,y=prev.y+vy/len*gap;
-   if(i>1){const prev2=points[i-2],ax=prev.x-prev2.x,ay=prev.y-prev2.y,alen=Math.hypot(ax,ay)||1,f=Math.sin(i*.29-now*.004)*.36*unit;x+=-ay/alen*f;y+=ax/alen*f}
-   p.x=mix(p.x,x,.58);p.y=mix(p.y,y,.58);
+   const p=points[i],prev=points[i-1];
+   let a=i===1?spineAngle:Math.atan2(p.y-prev.y,p.x-prev.x);
+   // Gradual curvature is shared across the spine, even on a sharp pointer turn.
+   const bend=i<4?.13:.24;
+   let change=clamp(angleDelta(a,spineAngle),-bend,bend);
+   if(i>3&&!settled)change+=Math.sin(i*.24-now*.0014)*.014;
+   spineAngle+=change;
+   p.x=prev.x+Math.cos(spineAngle)*gap;p.y=prev.y+Math.sin(spineAngle)*gap;
   }
   render(now);
-  if(settled&&Math.abs(alpha-goal)<.012){alpha=goal;render(now);return}
+  if(settled&&Math.abs(alpha-goal)<.012&&speed<1){alpha=goal;render(now);return}
   raf=requestAnimationFrame(frame);
  }
  function aim(x,y){
@@ -191,12 +234,12 @@
   const edge=compact?42:85;
   tx=clamp(x,edge,w-edge);ty=clamp(y,edge,h-edge);lastInput=performance.now();start();
  }
- addEventListener('pointermove',e=>aim(e.clientX+(e.pointerType==='touch'?35:27),e.clientY-20),{passive:true});
- addEventListener('scroll',()=>{if(!paused&&!dialog.open)aim(w*.78,h*.37+Math.sin(scrollY*.0018)*h*.13)},{passive:true});
+ addEventListener('pointermove',e=>{lastPointer=performance.now();aim(e.clientX+(e.pointerType==='touch'?38:32),e.clientY-28)},{passive:true});
+ addEventListener('scroll',()=>{if(!paused&&!dialog.open&&performance.now()-lastPointer>650)aim(w*(.72+Math.sin(scrollY*.0007)*.10),h*(.38+Math.sin(scrollY*.001)*.13))},{passive:true});
  let resizeTimer;addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{resize();if(!paused)aim(w*.78,h*.32)},180)},{passive:true});
- document.addEventListener('visibilitychange',()=>{if(document.hidden)clear()});
- function syncMotion(){motion.setAttribute('aria-pressed',String(paused));motion.textContent=paused?'▶':'Ⅱ';motion.setAttribute('aria-label',paused?'Bật hiệu ứng nền':'Tạm dừng hiệu ứng nền');if(paused)clear()}
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();else if(!paused)aim(w*.77,h*.36)});
+ function syncMotion(){root.classList.toggle('motion-paused',paused);motion.setAttribute('aria-pressed',String(paused));motion.textContent=paused?'▶':'Ⅱ';motion.setAttribute('aria-label',paused?'Bật hiệu ứng nền':'Tạm dừng hiệu ứng nền');if(paused)clear()}
  motion.addEventListener('click',()=>{paused=!paused;syncMotion();if(!paused)aim(w*.78,h*.3)});
  reduced.addEventListener?.('change',()=>{paused=reduced.matches;syncMotion();if(!paused)aim(w*.78,h*.3)});
- resize();syncMotion();if(!paused)aim(w*.78,h*.31);
+ resize();syncMotion();if(!paused)aim(w*.77,h*.36);
 })();
