@@ -1,6 +1,6 @@
 # Firebase backend setup (Luân Hồi)
 
-The website uses Firebase Authentication and Cloud Firestore. Firestore is enabled in `asia-southeast1` (Singapore). Cloud Storage is not yet enabled because this project is on the Spark plan.
+The website uses Firebase Authentication and Cloud Firestore. Firestore is enabled in `asia-southeast1` (Singapore). The original setup did not provision Cloud Storage on the Spark plan. Team avatar uploads now work without a Storage bucket.
 
 ## Project configuration
 1. The Firebase Web App config for `hanhtrinhchuyenkiep` is in `js/firebase-client-config.js`. It is browser configuration and is expected to be public. Never add a service-account key to this repository.
@@ -12,7 +12,7 @@ The website uses Firebase Authentication and Cloud Firestore. Firestore is enabl
 ## Site content
 - The public page reads `public/site` for base price, sale price, sale label, and team profiles.
 - The admin page signs in with Firebase Authentication and saves those values to Firestore.
-- Team photo upload uses Firebase Storage. It remains unavailable until Storage is created after upgrading the project to Blaze. This upgrade can add usage-based charges, so it requires the project owner's decision.
+- Team photo upload creates a browser-compressed square thumbnail (WebP or JPEG), at most 24,000 characters, and saves it in the existing team[].photo field of public/site. Existing HTTPS photo links remain supported. Keep the full site payload below 820 KB and team size at most 30; no rules or billing changes are required. The public page listens for changes to this document.
 - Order submissions continue through the existing Google Sheets order form. This static frontend does not yet have a server-side order processor.
 
 ## Deployment
