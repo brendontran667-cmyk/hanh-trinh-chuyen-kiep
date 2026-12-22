@@ -261,3 +261,10 @@ dialog{border-radius:20px}
 .catalog-card p{font-size:13px;overflow-wrap:anywhere}
 #catalog-more,.catalog-contents{margin-top:20px}.catalog-contents{display:inline-block;color:var(--ink);text-decoration:underline;margin-left:14px}
 @media(max-width:760px){.catalog-controls{grid-template-columns:1fr}.catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.catalog-card{padding:12px;border-radius:16px}.catalog-card h3{overflow-wrap:anywhere}.catalog-contents{margin-left:0}.daily-visual img{width:min(100%,116px)}}
+
+/* Reserve the daily and catalog artwork boxes before lazy image decoding. */
+.daily-visual{flex:0 0 178px;width:178px}
+.daily-visual img{width:100%;aspect-ratio:475/681;object-fit:contain}
+.daily-draw>div:last-child{flex:1;min-width:0}
+.catalog-card .art-button{aspect-ratio:475/681}
+@media(max-width:760px){.daily-visual{flex-basis:92px;width:92px;padding:4px}.daily-visual img{width:100%}}

@@ -11,10 +11,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
       - run: npm install --no-save firebase-tools firebase @firebase/rules-unit-testing
       - run: npx firebase emulators:exec --only firestore --project demo-luan-hoi "node tests/inventory-rules-v70.cjs"
