@@ -269,12 +269,35 @@ dialog{border-radius:20px}
 .catalog-card .art-button{aspect-ratio:475/681}
 @media(max-width:760px){.daily-visual{flex-basis:92px;width:92px;padding:4px}.daily-visual img{width:100%}}
 
-/* V7.2 daily oracle uses the original Drive card-back artwork. */
+/* V7.3 daily oracle: two physical card faces using original Drive artwork. */
 .daily-oracle .oracle-panel{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);gap:clamp(24px,5vw,76px);align-items:center;padding:clamp(20px,4vw,54px);background:radial-gradient(ellipse at 25% 48%,#b59a5c23,transparent 55%),linear-gradient(135deg,#122d27,#1b392e 65%,#1b342c);border:1px solid #c9aa64a0;border-radius:26px;box-shadow:inset 0 0 0 5px #d4b87e19}
-.oracle-stage{position:relative;display:grid;place-items:center;min-width:0;min-height:370px;padding:20px;isolation:isolate;background:radial-gradient(ellipse at center,#dfbf6b26,transparent 67%)}
-.oracle-card{width:min(100%,240px);aspect-ratio:475/681;display:block;position:relative;margin:0;border-radius:6.5%;overflow:hidden;box-shadow:0 16px 38px #0008,0 0 28px #dfc27a26}
+.oracle-stage{position:relative;display:grid;place-items:center;min-width:0;min-height:390px;padding:20px;isolation:isolate;background:radial-gradient(ellipse at center,#dfbf6b26,transparent 67%);overflow:visible}
+.oracle-card{width:min(100%,252px);aspect-ratio:475/681;position:relative;display:block;margin:0;padding:0;border:0;background:none;border-radius:6.5%;perspective:1050px;z-index:1;box-shadow:none;cursor:pointer}
+.oracle-card:disabled{opacity:1;cursor:default}
+.oracle-rotor{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;transform:rotateY(0deg)}
+.oracle-card.revealed .oracle-rotor{transform:rotateY(180deg)}
+.oracle-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:6.5%;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 16px 34px #0008,0 0 24px #dfc27a30}
+.oracle-back{transform:rotateY(0deg)}
 .oracle-art{display:block;width:100%;height:100%;object-fit:contain}
-.oracle-card.revealed{box-shadow:0 16px 38px #0008,0 0 35px #dfc27a4d}
+.oracle-front{transform:rotateY(180deg);background:radial-gradient(ellipse at 43% 37%,#fff8df,#f1dfb7 85%);color:#473b20;border:25px solid transparent;border-image:url('../assets/images/optimized/quy-nhan-62841b4e.webp') 44 36 44 36 stretch;gap:8px;text-align:center;padding:2px 4px}
+.oracle-front-no{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#785921;font-weight:700}
+.oracle-front-title{font:700 clamp(19px,2.2vw,30px)/1.14 var(--serif);color:#244638;overflow-wrap:anywhere}
+.oracle-front-theme{font-size:11px;font-weight:700;color:#85602a}
+.oracle-front-verse{font:italic 14px/1.38 var(--serif);color:#493e25;border-top:1px solid #aa854d66;padding-top:10px;overflow-wrap:anywhere}
+.oracle-stage::before,.oracle-stage::after{content:"";position:absolute;inset:2%;z-index:0;pointer-events:none;opacity:0}
+.oracle-stage::before{background:radial-gradient(ellipse at center,#fff0b177 0%,#dfbd6b48 28%,transparent 66%);transform:scale(.6)}
+.oracle-stage::after{z-index:2;background:radial-gradient(circle at 21% 30%,#fff7d9 0 1.5px,transparent 3px),radial-gradient(circle at 78% 22%,#ffe5a0 0 2px,transparent 4px),radial-gradient(circle at 16% 66%,#ffe5a0 0 1.5px,transparent 3px),radial-gradient(circle at 84% 65%,#fff9dc 0 2px,transparent 4px),radial-gradient(circle at 36% 12%,#ffe5a0 0 1px,transparent 3px),radial-gradient(circle at 66% 86%,#fff5d1 0 2px,transparent 3px),radial-gradient(circle at 91% 40%,#ffe5a0 0 1px,transparent 3px),radial-gradient(circle at 8% 45%,#fff9dc 0 1px,transparent 3px)}
+.oracle-stage.casting::before{animation:oracle-halo 1050ms ease-out both}
+.oracle-stage.casting::after{animation:oracle-glints 1200ms ease-out both}
+@keyframes oracle-halo{0%{opacity:0;transform:scale(.65)}35%{opacity:.9}100%{opacity:0;transform:scale(1.2)}}
+@keyframes oracle-glints{0%{opacity:0;transform:scale(.7) translateY(8px)}45%{opacity:1}100%{opacity:0;transform:scale(1.16) translateY(-12px)}}
+.oracle-front::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 25%,#fff8d85c 48%,transparent 69%);opacity:0;transform:translateX(-100%)}
+.oracle-stage.casting .oracle-front::after{animation:oracle-sheen 900ms 250ms ease-out both}
+@keyframes oracle-sheen{0%{opacity:0;transform:translateX(-100%)}50%{opacity:.8}100%{opacity:0;transform:translateX(100%)}}
+.motion-paused .oracle-stage::before,.motion-paused .oracle-stage::after,.motion-paused .oracle-front::after{animation:none!important;opacity:0!important}
+.oracle-controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
+.oracle-count{color:#f0d39b;font-size:13px;margin:0;font-weight:600}
+.oracle-controls .btn:disabled{opacity:.65;transform:none}
 .oracle-result{min-width:0}.oracle-result h3{font-size:clamp(31px,5vw,48px);line-height:1.25;margin:8px 0 14px;color:#f2d49b}
 .oracle-theme{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#f0c980;font-weight:700}
 .oracle-result blockquote{font-family:var(--serif);font-size:clamp(20px,2vw,25px);font-style:italic;line-height:1.6;max-width:100%;margin:0 0 18px;padding:0 0 0 17px;border-left:2px solid #e3c17a;color:#f5e4bd}
@@ -282,4 +305,4 @@ dialog{border-radius:20px}
 .oracle-result .daily-note{font-size:12px;line-height:1.6;color:#c9bc9a;margin:15px 0 8px}
 .oracle-link{font-size:13px;color:#e9cc8d;text-decoration:underline;text-underline-offset:4px}
 @media(min-width:1121px) and (max-width:1340px){.nav nav{gap:9px}.nav nav a{font-size:11px}.nav{gap:10px}}
-@media(max-width:760px){.daily-oracle .oracle-panel{grid-template-columns:1fr;gap:18px;padding:18px;border-radius:20px}.oracle-stage{min-height:0;padding:14px}.oracle-card{width:min(100%,184px)}.oracle-result h3{font-size:31px}.oracle-result .btn{width:100%}.oracle-result blockquote{font-size:21px}}
+@media(max-width:760px){.daily-oracle .oracle-panel{grid-template-columns:1fr;gap:18px;padding:18px;border-radius:20px}.oracle-stage{min-height:0;padding:14px}.oracle-card{width:min(100%,216px)}.oracle-front{border-width:22px;gap:6px}.oracle-front-title{font-size:25px}.oracle-front-verse{font-size:13px;line-height:1.35;padding-top:8px}.oracle-result h3{font-size:31px}.oracle-result .btn{width:100%}.oracle-result blockquote{font-size:21px}.oracle-controls{justify-content:center}}
