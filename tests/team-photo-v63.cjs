@@ -30,7 +30,7 @@ const modules={
     const admin=await context.newPage(),pub=await context.newPage(),errors=[];
     admin.on('pageerror',e=>errors.push(e.message));pub.on('pageerror',e=>errors.push(e.message));
     await admin.goto(url+'admin.html');
-    await admin.locator('.member .name').waitFor();
+    await admin.locator('.admin-tabs [data-admin-tab=content]').click();await admin.locator('.member .name').waitFor();
     assert.equal(await admin.locator('.member .name').inputValue(),'Thành viên thử');
     await pub.goto(url);
     await pub.locator('#team-grid h3').filter({hasText:'Thành viên thử'}).waitFor();
@@ -48,7 +48,7 @@ const modules={
     assert(saved.team[0].photo.length<=24000);
     await pub.waitForFunction(()=>{const img=document.querySelector('#team-grid .team-avatar img');return img&&!img.hidden&&img.complete&&img.naturalWidth>0});
     assert.equal(await pub.locator('#team-grid .team-avatar img').getAttribute('src'),saved.team[0].photo);
-    await admin.reload();await admin.locator('.member-photo img:not([hidden])').waitFor();
+    await admin.reload();await admin.locator('.admin-tabs [data-admin-tab=content]').click();await admin.locator('.member-photo img:not([hidden])').waitFor();
     assert.equal(await admin.locator('.member-photo img').getAttribute('src'),saved.team[0].photo);
     await admin.locator('.clear-photo').click();await admin.locator('.save').click();
     await pub.waitForFunction(()=>!document.querySelector('#team-grid .team-avatar img'));

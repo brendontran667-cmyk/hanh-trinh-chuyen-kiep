@@ -13,6 +13,63 @@ service cloud.firestore {
         && request.resource.data.team is list && request.resource.data.team.size() <= 30;
       allow delete: if false;
     }
+    // Inventory is private, never accessible to public visitors.
+    // private_inventory/luan-hoi: stock, totalIn, totalOut, lowThreshold (integers),
+    // lastMovementId (string), updatedAt (server timestamp).
+    // inventory_movements/{id}: type, qty, before, after, note, uid, createdAt.
+    function validStock(d) {
+      return d.keys().hasAll(['stock','totalIn','totalOut','lowThreshold','lastMovementId','updatedAt'])
+        && d.keys().hasOnly(['stock','totalIn','totalOut','lowThreshold','lastMovementId','updatedAt'])
+        && d.stock is int && d.stock >= 0 && d.stock <= 100000000
+        && d.totalIn is int && d.totalIn >= 0 && d.totalIn <= 100000000
+        && d.totalOut is int && d.totalOut >= 0 && d.totalOut <= 100000000
+        && d.stock == d.totalIn - d.totalOut
+        && d.lowThreshold is int && d.lowThreshold >= 0 && d.lowThreshold <= 100000
+        && d.lastMovementId is string && d.lastMovementId.matches('^[A-Za-z0-9]{20} { allow read, write: if false; }
+  }
+}
+)
+        && d.updatedAt == request.time;
+    }
+    function validMovement(m) {
+      return m.keys().hasAll(['type','qty','before','after','note','uid','createdAt'])
+        && m.keys().hasOnly(['type','qty','before','after','note','uid','createdAt'])
+        && m.type in ['in','out'] && m.qty is int && m.qty >= 1 && m.qty <= 100000
+        && m.before is int && m.before >= 0 && m.before <= 100000000
+        && m.after is int && m.after >= 0 && m.after <= 100000000
+        && m.after == m.before + (m.type == 'in' ? m.qty : -m.qty)
+        && m.note is string && m.note.size() >= 1 && m.note.size() <= 180
+        && m.uid == request.auth.uid && m.createdAt == request.time;
+    }
+    function validStockMovement(d, before, totalIn, totalOut, threshold) {
+      let path = /databases/$(database)/documents/inventory_movements/$(d.lastMovementId);
+      let m = getAfter(path).data;
+      return !exists(path) && validMovement(m) && m.before == before
+        && m.after == d.stock && d.lowThreshold == threshold
+        && d.totalIn == totalIn + (m.type == 'in' ? m.qty : 0)
+        && d.totalOut == totalOut + (m.type == 'out' ? m.qty : 0);
+    }
+    match /private_inventory/luan-hoi {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && validStock(request.resource.data)
+        && validStockMovement(request.resource.data, 0, 0, 0, 10);
+      allow update: if isAdmin() && validStock(request.resource.data) && (
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lowThreshold','updatedAt']))
+        || validStockMovement(request.resource.data,resource.data.stock,resource.data.totalIn,resource.data.totalOut,resource.data.lowThreshold)
+      );
+      allow delete: if false;
+    }
+    match /inventory_movements/{id} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && id.matches('^[A-Za-z0-9]{20} { allow read, write: if false; }
+  }
+}
+) && validMovement(request.resource.data)
+        && getAfter(/databases/$(database)/documents/private_inventory/luan-hoi).data.lastMovementId == id
+        && getAfter(/databases/$(database)/documents/private_inventory/luan-hoi).data.stock == request.resource.data.after
+        && getAfter(/databases/$(database)/documents/private_inventory/luan-hoi).data.updatedAt == request.time;
+      allow update, delete: if false;
+    }
     match /{document=**} { allow read, write: if false; }
   }
 }

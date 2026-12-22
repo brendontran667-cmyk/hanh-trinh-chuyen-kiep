@@ -18,3 +18,7 @@ The website uses Firebase Authentication and Cloud Firestore. Firestore is enabl
 ## Deployment
 - GitHub Pages remains the public static host.
 - `firebase.json` is prepared for optional Firebase Hosting deployment, but Firebase Hosting has not been deployed from this environment because Firebase CLI is not authenticated here.
+
+## V7.0 — kho hàng
+
+Giữ nguyên project Firebase hiện tại, Firebase Auth và `public/site`. Kho chỉ cho admin có custom claim `admin: true`. Trong Firebase Console > Firestore Database > Rules, publish nội dung file `firestore.rules` mới (kiểm tra và sao lưu rules đang chạy trước). Hoặc từ thư mục repo, khi đã đăng nhập Firebase CLI: `firebase deploy --only firestore:rules --project hanhtrinhchuyenkiep`. Không cần tạo collection thủ công. Sau khi publish, mở Admin > Kho hàng và nhập số bộ tồn thực tế như giao dịch nhập đầu tiên. Không tự tạo tồn kho 100. Kho không được đồng bộ Google Forms; mỗi lần giao hàng phải ghi nhận xuất kho. Cơ Duyên ngày được lưu riêng từng trình duyệt, không cần Firebase.

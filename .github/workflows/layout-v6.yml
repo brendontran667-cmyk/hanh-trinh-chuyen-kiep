@@ -17,3 +17,4 @@ jobs:
       - run: node tests/layout-v6.cjs
       - run: node tests/team-photo-v63.cjs
       - run: node tests/motion-v65.cjs
+      - run: node tests/features-v70.cjs

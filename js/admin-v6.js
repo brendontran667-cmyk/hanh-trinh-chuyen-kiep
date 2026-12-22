@@ -9,12 +9,16 @@ if(!ready){notice(authMsg,'Cần điền Firebase Web App config trong js/fireba
 else{
  const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app),siteRef=doc(db,'public','site');
  const saveButton=$('#content-form button[type=submit]');
- let user=null,pending=0,saving=false,loaded=false,dirty=false,session=0;
+ let user=null,pending=0,saving=false,loaded=false,dirty=false,session=0,stockCleanup=()=>{};
+ const fmt=n=>new Intl.NumberFormat('vi-VN').format(n)+'đ';
+ function dashboard(d){const regular=d.price??350000,sale=d.salePrice;$('#kpi-price').textContent=fmt(Number.isSafeInteger(sale)&&sale>=0&&sale<regular?sale:regular);$('#kpi-team').textContent=Array.isArray(d.team)?d.team.length:0}
+ function tab(name){document.querySelectorAll('[data-admin-view]').forEach(v=>v.hidden=v.dataset.adminView!==name);document.querySelectorAll('.admin-tabs [data-admin-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.adminTab===name)))}
+ document.querySelectorAll('[data-admin-tab]').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.adminTab)));
  function controls(){saveButton.disabled=!loaded||pending>0||saving;$('#add-member').disabled=!loaded||saving||$('#members').children.length>=TEAM_LIMIT}
  function unsaved(){dirty=true;notice(saveMsg,'Có thay đổi chưa lưu. Bấm Lưu thay đổi để cập nhật website.');}
  function explainError(e){const c=e?.code;return c==='permission-denied'?'Tài khoản không có quyền ghi Firestore.':c==='unavailable'?'Mất kết nối Firebase. Kiểm tra mạng và thử lại.':c==='resource-exhausted'?'Firebase đã đạt giới hạn sử dụng.':c==='invalid-argument'?'Dữ liệu không hợp lệ hoặc vượt giới hạn dung lượng.':e?.message||'Vui lòng thử lại.'}
  onAuthStateChanged(auth,async u=>{
-   const sid=++session;user=u;loaded=false;dirty=false;pending=0;saving=false;controls();editor.hidden=true;
+   stockCleanup();stockCleanup=()=>{};const sid=++session;user=u;loaded=false;dirty=false;pending=0;saving=false;controls();editor.hidden=true;
    if(!u){login.hidden=false;return}
    try {
      const token=await u.getIdTokenResult(true);if(sid!==session)return;
@@ -24,7 +28,8 @@ else{
      const d=snap.exists()?snap.data():{price:350000,salePrice:null,saleLabel:'',team:[]};
      $('#price').value=d.price??350000;$('#sale-price').value=d.salePrice??'';$('#sale-label').value=d.saleLabel??'';
      $('#members').replaceChildren();(Array.isArray(d.team)?d.team:[]).slice(0,TEAM_LIMIT).forEach(addRow);
-     loaded=true;notice(saveMsg,'Nội dung hiện tại đã tải thành công.','success');controls();
+     loaded=true;notice(saveMsg,'Nội dung hiện tại đã tải thành công.','success');controls();dashboard(d);tab('overview');
+     import('./admin-stock-v7.js?v=7.0').then(m=>{if(sid===session)stockCleanup=m.initStock(db,u)}).catch(()=>{if(sid===session)notice($('#stock-message'),'Không tải được module kho. Vui lòng tải lại trang.','error')});
    }catch(e){if(sid!==session)return;notice(login.hidden?saveMsg:authMsg,'Không thể tải nội dung. '+explainError(e),'error')}
  });
  $('#sign-in').onclick=async()=>{notice(authMsg,'');$('#sign-in').disabled=true;try{await signInWithEmailAndPassword(auth,$('#email').value,$('#password').value)}catch(e){notice(authMsg,'Không đăng nhập được. Kiểm tra email, mật khẩu và Firebase Auth.','error')}finally{$('#sign-in').disabled=false}};
@@ -72,7 +77,7 @@ else{
    try{
      await setDoc(siteRef,{...content,updatedAt:serverTimestamp()});
      if(sid!==session)return;
-     dirty=false;
+     dirty=false;dashboard(content);
      document.querySelectorAll('.member').forEach(c=>{c.dataset.photoDirty='false';notice(c.querySelector('.photo-status'),c.dataset.photo?'Ảnh đã lưu lên website.':'Chưa có ảnh.','success')});
      notice(saveMsg,'Đã lưu thành công. Website sẽ cập nhật tự động.','success');
    }catch(err){if(sid===session)notice(saveMsg,'Lưu thất bại: '+explainError(err)+' Ảnh vẫn đang giữ trong bản chỉnh sửa.','error')}
