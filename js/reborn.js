@@ -117,8 +117,8 @@
  const catalog=[];
  function addCatalog(data,group,price=''){if(data?.art&&!catalog.some(c=>c.art===data.art))catalog.push({...data,group,price})}
  realms.forEach((r,i)=>addCatalog(realmData(i),'realm',$('.realm-top span:last-child',r).textContent));
- $('.main-cards .tile,.element-grid .tile,.chance-grid .tile').forEach(el=>{const card=$('.art-button',el);if(card)addCatalog(card.dataset,el.closest('.chance-grid')?'chance':el.closest('.element-grid')?'element':el.dataset.group==='resource'?'resource':'function',$('.price-tag',el)?.textContent|| (el.closest('.element-grid')?'2 Phước (Ngũ Hành)':''))});
- $('[data-art][data-title^="Oán Hận"]').forEach(el=>addCatalog(el.dataset,'token'));
+ $$('.main-cards .tile,.element-grid .tile,.chance-grid .tile').forEach(el=>{const card=$('.art-button',el);if(card)addCatalog(card.dataset,el.closest('.chance-grid')?'chance':el.closest('.element-grid')?'element':el.dataset.group==='resource'?'resource':'function',$('.price-tag',el)?.textContent|| (el.closest('.element-grid')?'2 Phước (Ngũ Hành)':''))});
+ $$('[data-art][data-title^="Oán Hận"]').forEach(el=>addCatalog(el.dataset,'token'));
  const normalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().trim();
  const search=$('#catalog-search'),catGroup=$('#catalog-group'),grid=$('#catalog-grid'),more=$('#catalog-more');let catalogLimit=12;
  const groupNames={realm:'Cõi',resource:'Tài nguyên',function:'Chức năng',element:'Ngũ Hành',chance:'Cơ Duyên',token:'Oán Hận'};

@@ -25,10 +25,7 @@ service cloud.firestore {
         && d.totalOut is int && d.totalOut >= 0 && d.totalOut <= 100000000
         && d.stock == d.totalIn - d.totalOut
         && d.lowThreshold is int && d.lowThreshold >= 0 && d.lowThreshold <= 100000
-        && d.lastMovementId is string && d.lastMovementId.matches('^[A-Za-z0-9]{20} { allow read, write: if false; }
-  }
-}
-)
+        && d.lastMovementId is string && d.lastMovementId.matches('^[A-Za-z0-9]{20}$')
         && d.updatedAt == request.time;
     }
     function validMovement(m) {
@@ -61,10 +58,7 @@ service cloud.firestore {
     }
     match /inventory_movements/{id} {
       allow read: if isAdmin();
-      allow create: if isAdmin() && id.matches('^[A-Za-z0-9]{20} { allow read, write: if false; }
-  }
-}
-) && validMovement(request.resource.data)
+      allow create: if isAdmin() && id.matches('^[A-Za-z0-9]{20}$') && validMovement(request.resource.data)
         && getAfter(/databases/$(database)/documents/private_inventory/luan-hoi).data.lastMovementId == id
         && getAfter(/databases/$(database)/documents/private_inventory/luan-hoi).data.stock == request.resource.data.after
         && getAfter(/databases/$(database)/documents/private_inventory/luan-hoi).data.updatedAt == request.time;
