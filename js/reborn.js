@@ -16,24 +16,81 @@
  const dialog=$('#card-dialog'),modalArt=$('.modal-art'),spell=$('.spell'),modalImage=$('#modal-image');
  const colors={gold:'#ffcf74',violet:'#c6a4ff',jade:'#7ee6ad',lotus:'#ffb4d2',water:'#7cdaff',fire:'#ff985c',silver:'#dceeff',earth:'#e3b774'};
  let trigger=null,castTimer=0,castFrame=0;
- // Every card has the same accessible inspection flow, with its own elemental light.
+
+ // Elemental card magic and soft ambient light; all additions are decorative.
  const particleField=$('.spell-particles');
- for(let i=0;i<12;i++){const mote=document.createElement('i');mote.style.setProperty('--a',i*30+'deg');mote.style.setProperty('--delay',(i%4)*42+'ms');particleField.append(mote)}
- // Low-density, section-local ambience; only visible sections animate.
+ for(let i=0;i<16;i++){const mote=document.createElement('i');mote.style.setProperty('--a',i*22.5+'deg');mote.style.setProperty('--delay',(i%4)*45+'ms');particleField.append(mote)}
+ const spellFront=document.createElement('div');spellFront.className='spell-front';spellFront.setAttribute('aria-hidden','true');
+ for(let i=0;i<10;i++){const star=document.createElement('i');star.style.setProperty('--a',i*36+'deg');star.style.setProperty('--delay',(i%5)*65+'ms');spellFront.append(star)}
+ modalArt.append(spellFront);
+ // Animate only the visible section; keep all content in normal document flow.
  const ambientSections=$$('main>section');
- const ambientObserver='IntersectionObserver' in window?new IntersectionObserver(entries=>entries.forEach(e=>e.target.classList.toggle('ambient-visible',e.isIntersecting)),{threshold:0}):null;
+ const ambientObserver='IntersectionObserver' in window?new IntersectionObserver(entries=>entries.forEach(e=>{
+   e.target.classList.toggle('ambient-visible',e.isIntersecting);if(e.isIntersecting)e.target.classList.add('ambient-entered')
+ }),{threshold:0}):null;
  for(const section of ambientSections){
   const layer=document.createElement('div');layer.className='ambient-field';layer.setAttribute('aria-hidden','true');
-  if(section.classList.contains('hero')){layer.classList.add('hero-field');const light=document.createElement('i');light.className='wheel-light';layer.append(light)}
-  const count=section.classList.contains('hero')?12:5;
-  for(let i=0;i<count;i++){const mote=document.createElement('i');mote.className='ambient-mote';mote.style.setProperty('--x',((i*37+19)%93+3)+'%');mote.style.setProperty('--y',((i*23+17)%87+4)+'%');mote.style.setProperty('--d',5.5+(i%5)*1.2+'s');mote.style.setProperty('--lag',-(i%7)*.83+'s');mote.style.setProperty('--size',(i%4===0?6:3)+'px');layer.append(mote)}
-  section.prepend(layer);if(ambientObserver)ambientObserver.observe(section);else section.classList.add('ambient-visible');
+  const hero=section.classList.contains('hero'),dark=section.classList.contains('dark'),enlightened=section.id==='dai-giac-ngo';
+  if(hero||enlightened){
+   layer.classList.add(hero?'hero-field':'enlightenment-field');
+   for(const name of ['wheel-light','wheel-ring']){const item=document.createElement('i');item.className=name;layer.append(item)}
+  }
+  const mist=document.createElement('i');mist.className='ambient-mist';layer.append(mist);
+  const count=hero?20:dark?9:6;
+  for(let i=0;i<count;i++){
+   const mote=document.createElement('i');mote.className='ambient-mote'+(i%4===0?' ambient-star':'');
+   mote.style.setProperty('--x',((i*37+19)%93+3)+'%');mote.style.setProperty('--y',((i*23+17)%87+4)+'%');
+   mote.style.setProperty('--d',6+(i%5)*1.45+'s');mote.style.setProperty('--lag',-(i%7)*1.13+'s');
+   mote.style.setProperty('--size',(i%4===0?10:i%3===0?5:3)+'px');
+   mote.style.setProperty('--drift',((i%2?1:-1)*(12+i%4*6))+'px');layer.append(mote);
+  }
+  section.prepend(layer);if(ambientObserver)ambientObserver.observe(section);else section.classList.add('ambient-visible','ambient-entered');
  }
+ // A single reusable spotlight follows the pointer across a card; no repeated DOM allocations.
+ const finePointer=matchMedia('(hover: hover) and (pointer: fine)');
+ const cardGlow=document.createElement('span');cardGlow.className='card-glow';cardGlow.setAttribute('aria-hidden','true');
+ let hoveredCard=null,hoverFrame=0,hoverX=0,hoverY=0;
+ function resetGlow(){if(hoverFrame)cancelAnimationFrame(hoverFrame);hoverFrame=0;hoveredCard=null;cardGlow.remove()}
+ function paintGlow(){
+   hoverFrame=0;if(!hoveredCard||paused||reduced.matches||document.hidden){resetGlow();return}
+   const r=hoveredCard.getBoundingClientRect();
+   cardGlow.style.transform='translate3d('+(hoverX-r.left-70)+'px,'+(hoverY-r.top-70)+'px,0)';
+ }
+ document.addEventListener('pointerover',e=>{
+   if(paused||reduced.matches||!finePointer.matches||e.pointerType==='touch')return;
+   const card=e.target.closest?.('.art-button');if(!card||card===hoveredCard)return;
+   resetGlow();hoveredCard=card;hoverX=e.clientX;hoverY=e.clientY;card.append(cardGlow);paintGlow();
+ },{passive:true});
+ document.addEventListener('pointermove',e=>{
+   if(!hoveredCard)return;hoverX=e.clientX;hoverY=e.clientY;if(!hoverFrame)hoverFrame=requestAnimationFrame(paintGlow)
+ },{passive:true});
+ document.addEventListener('pointerout',e=>{if(hoveredCard&&hoveredCard.contains(e.target)&&!(e.relatedTarget instanceof Node&&hoveredCard.contains(e.relatedTarget)))resetGlow()},{passive:true});
+ finePointer.addEventListener?.('change',resetGlow);
+ // One bounded, reusable burst responds to taps, mouse clicks and keyboard activation.
+ const tapSpell=document.createElement('div');tapSpell.className='tap-spell';tapSpell.setAttribute('aria-hidden','true');
+ const tapRing=document.createElement('b');tapRing.className='tap-ring';tapSpell.append(tapRing);
+ const tapHalo=document.createElement('b');tapHalo.className='tap-halo';tapSpell.append(tapHalo);
+ for(let i=0;i<8;i++){const spark=document.createElement('i');spark.style.setProperty('--a',i*45+'deg');tapSpell.append(spark)}
+ document.body.append(tapSpell);
+ let tapFrame=0,tapTimer=0;
+ function stopTap(){cancelAnimationFrame(tapFrame);clearTimeout(tapTimer);tapFrame=0;tapSpell.classList.remove('active')}
+ document.addEventListener('click',e=>{
+   if(paused||reduced.matches||document.hidden||dialog.open)return;
+   const el=e.target.closest?.('button,a,summary');
+   if(!el||el.disabled||el.getAttribute('aria-disabled')==='true'||el===motion||el.matches('.art-button,#realm-detail,#chance-draw'))return;
+   const r=el.getBoundingClientRect();if(!r.width||!r.height)return;
+   const x=e.detail?e.clientX:r.left+r.width/2,y=e.detail?e.clientY:r.top+r.height/2;
+   stopTap();tapSpell.style.left=Math.min(innerWidth-36,Math.max(36,x))+'px';tapSpell.style.top=Math.min(innerHeight-36,Math.max(36,y))+'px';
+   tapSpell.style.setProperty('--tap-color',el.closest('.paper')?'#b98936':'#ffe0a0');
+   tapFrame=requestAnimationFrame(()=>{tapFrame=requestAnimationFrame(()=>{if(paused||dialog.open)return;tapSpell.classList.add('active');tapTimer=setTimeout(stopTap,760)})});
+ },true);
+ document.addEventListener('visibilitychange',()=>{root.classList.toggle('motion-hidden',document.hidden);if(document.hidden){resetGlow();stopTap()}});
+ function stopDecorations(){resetGlow();stopTap();clearTimeout(castTimer);cancelAnimationFrame(castFrame);spell.classList.remove('active');modalArt.classList.remove('cast');$('.realm-art')?.classList.remove('realm-awaken');$('.sim-result')?.classList.remove('sim-awaken');$('#realm-card')?.getAnimations?.().forEach(a=>a.cancel());$('#sim-score')?.getAnimations?.().forEach(a=>a.cancel())}
  function cast(){
   if(paused||reduced.matches)return;clearTimeout(castTimer);cancelAnimationFrame(castFrame);
   spell.classList.remove('active');modalArt.classList.remove('cast');
   // Separate the removal and replay by a frame without synchronous layout reads.
-  castFrame=requestAnimationFrame(()=>{castFrame=requestAnimationFrame(()=>{if(!dialog.open||paused)return;spell.classList.add('active');modalArt.classList.add('cast');castTimer=setTimeout(()=>{spell.classList.remove('active');modalArt.classList.remove('cast')},1350)})});
+  castFrame=requestAnimationFrame(()=>{castFrame=requestAnimationFrame(()=>{if(!dialog.open||paused)return;spell.classList.add('active');modalArt.classList.add('cast');castTimer=setTimeout(()=>{spell.classList.remove('active');modalArt.classList.remove('cast')},1750)})});
  }
  function openCard(data,source){trigger=source;modalImage.src='./assets/images/'+data.art;modalImage.alt=data.title;$('#modal-title').textContent=data.title;$('#modal-meta').textContent=data.meta;$('#modal-text').textContent=data.desc;modalArt.style.setProperty('--spell',colors[data.tone]||colors.gold);modalArt.dataset.tone=data.tone||'gold';if(!dialog.open)dialog.showModal();cast()}
  document.addEventListener('click',e=>{const b=e.target.closest('.art-button[data-art]');if(b)openCard(b.dataset,b)});
@@ -43,12 +100,15 @@
  const realms=$$('.realm-item'),realmBg=$('#realm-bg'),realmCard=$('#realm-card'),bgList=['canh-dia-nguc-7fc2aba8.webp','canh-dia-nguc-7fc2aba8.webp','banh-xe-luan-hoi-phat-sang-tren-quan-the-nui-va-den-dai-bd4ea583.webp','banh-xe-luan-hoi-phat-sang-tren-quan-the-nui-va-den-dai-bd4ea583.webp','artwork-a-tu-la-637efefb.webp','canh-gioi-giai-thoat-16df4faa.webp','canh-gioi-phat-253b2e6e.webp'];
  let realmIndex=0;
  function realmData(i){const el=realms[i];return{art:$('img',el).getAttribute('src').split('/').pop(),title:$('h3',el).textContent,desc:$('p',el).textContent,meta:$('b',el).textContent+' · '+$('.realm-top span:last-child',el).textContent,tone:['fire','violet','earth','jade','fire','water','gold'][i]}}
- function selectRealm(i){realmIndex=(i+realms.length)%realms.length;const data=realmData(realmIndex);realms.forEach((el,n)=>el.setAttribute('aria-pressed',String(n===realmIndex)));realmCard.src='./assets/images/'+data.art;realmCard.removeAttribute('srcset');realmCard.alt=data.title;realmBg.src='./assets/images/'+bgList[realmIndex];realmBg.removeAttribute('srcset');$('#realm-index').textContent='Cõi '+String(realmIndex+1).padStart(2,'0')+' / 07';$('#realm-name').textContent=data.title;$('#realm-text').textContent=data.desc;$('#realm-cost').textContent=$('.realm-top span:last-child',realms[realmIndex]).textContent;if(!paused){$('.realm-info').animate([{opacity:.72},{opacity:1}],{duration:200})}}
+ function selectRealm(i){realmIndex=(i+realms.length)%realms.length;const data=realmData(realmIndex);realms.forEach((el,n)=>el.setAttribute('aria-pressed',String(n===realmIndex)));realmCard.src='./assets/images/'+data.art;realmCard.removeAttribute('srcset');realmCard.alt=data.title;realmBg.src='./assets/images/'+bgList[realmIndex];realmBg.removeAttribute('srcset');$('#realm-index').textContent='Cõi '+String(realmIndex+1).padStart(2,'0')+' / 07';$('#realm-name').textContent=data.title;$('#realm-text').textContent=data.desc;$('#realm-cost').textContent=$('.realm-top span:last-child',realms[realmIndex]).textContent;if(!paused&&!reduced.matches){const art=$('.realm-art');art.style.setProperty('--realm-light',colors[data.tone]||colors.gold);art.getAnimations?.().forEach(a=>a.cancel());realmCard.getAnimations?.().forEach(a=>a.cancel());realmCard.animate([{transform:'translateY(3px) scale(.975)'},{transform:'translateY(-3px) scale(1.025)',offset:.42},{transform:'none'}],{duration:560,easing:'cubic-bezier(.22,.61,.36,1)'});art.classList.remove('realm-awaken');requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!paused)art.classList.add('realm-awaken')}))}}
  realms.forEach((r,i)=>r.addEventListener('click',()=>selectRealm(i)));$('#realm-prev').addEventListener('click',()=>selectRealm(realmIndex-1));$('#realm-next').addEventListener('click',()=>selectRealm(realmIndex+1));$('#realm-detail').addEventListener('click',e=>openCard(realmData(realmIndex),e.currentTarget));
  $$('.filter-bar [data-filter]').forEach(b=>b.addEventListener('click',()=>{$$('.filter-bar [data-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$$('.main-cards .tile').forEach(x=>x.hidden=b.dataset.filter!=='all'&&x.dataset.group!==b.dataset.filter);scheduleScroll()}));
  const chanceDeck=$$('.chance-grid .tile').flatMap(el=>Array.from({length:Number(el.dataset.count)},()=>$('.art-button',el).dataset));$('#chance-draw').addEventListener('click',e=>openCard(chanceDeck[Math.floor(Math.random()*chanceDeck.length)],e.currentTarget));
- let target=7;const rows=$$('.sim-row');
- function updateSim(){let score=0;rows.forEach(r=>{const n=Number($('output',r).value);score+=n*Number(r.dataset.weight);$('[data-delta="-1"]',r).disabled=n===0;$('[data-delta="1"]',r).disabled=n>=99});$('#sim-score').textContent=score+' / '+target;$('#sim-meter').max=target;$('#sim-meter').value=Math.min(score,target);$('.sim-result').classList.toggle('blocked',score>=target);$('#sim-title').textContent=score>=target?'Đủ điểm cản':'Chưa đủ điểm cản';$('#sim-copy').textContent=score>=target?'Người thử thất bại; trở về A Tu La.':'Còn thiếu '+(target-score)+' điểm để cản.'}
+ let target=7,lastSimScore=null,lastSimBlocked=false;const rows=$$('.sim-row');
+ function updateSim(){let score=0;rows.forEach(r=>{const n=Number($('output',r).value);score+=n*Number(r.dataset.weight);$('[data-delta="-1"]',r).disabled=n===0;$('[data-delta="1"]',r).disabled=n>=99});$('#sim-score').textContent=score+' / '+target;$('#sim-meter').max=target;$('#sim-meter').value=Math.min(score,target);const result=$('.sim-result'),blocked=score>=target;result.classList.toggle('blocked',blocked);
+  if(lastSimScore!==null&&score!==lastSimScore&&!paused&&!reduced.matches){const value=$('#sim-score');value.getAnimations?.().forEach(a=>a.cancel());value.animate([{transform:'scale(.96)'},{transform:'scale(1.045)',offset:.42},{transform:'none'}],{duration:350,easing:'ease-out'})}
+  if(lastSimScore!==null&&blocked&&!lastSimBlocked&&!paused&&!reduced.matches){result.classList.remove('sim-awaken');requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!paused)result.classList.add('sim-awaken')}))}
+  lastSimScore=score;lastSimBlocked=blocked;$('#sim-title').textContent=score>=target?'Đủ điểm cản':'Chưa đủ điểm cản';$('#sim-copy').textContent=score>=target?'Người thử thất bại; trở về A Tu La.':'Còn thiếu '+(target-score)+' điểm để cản.'}
  $$('[data-players]').forEach(b=>b.addEventListener('click',()=>{target={2:4,3:7,4:10}[b.dataset.players];$$('[data-players]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));updateSim()}));
  rows.forEach(r=>$$('[data-delta]',r).forEach(b=>b.addEventListener('click',()=>{const out=$('output',r);out.value=String(Math.max(0,Math.min(99,Number(out.value)+Number(b.dataset.delta))));updateSim()})));$('#sim-reset').addEventListener('click',()=>{rows.forEach(r=>$('output',r).value='0');updateSim()});updateSim();
  const qty=$('#shop-qty'),order=$('#shop-order'),base=new URL(order.href),fmt=n=>new Intl.NumberFormat('vi-VN').format(n)+'đ';let price=350000;
@@ -238,7 +298,7 @@
  addEventListener('scroll',()=>{if(!paused&&!dialog.open&&performance.now()-lastPointer>650)aim(w*(.72+Math.sin(scrollY*.0007)*.10),h*(.38+Math.sin(scrollY*.001)*.13))},{passive:true});
  let resizeTimer;addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{resize();if(!paused)aim(w*.78,h*.32)},180)},{passive:true});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();else if(!paused)aim(w*.77,h*.36)});
- function syncMotion(){root.classList.toggle('motion-paused',paused);motion.setAttribute('aria-pressed',String(paused));motion.textContent=paused?'▶':'Ⅱ';motion.setAttribute('aria-label',paused?'Bật hiệu ứng nền':'Tạm dừng hiệu ứng nền');if(paused)clear()}
+ function syncMotion(){root.classList.toggle('motion-paused',paused);motion.setAttribute('aria-pressed',String(paused));motion.textContent=paused?'▶':'Ⅱ';motion.setAttribute('aria-label',paused?'Bật hiệu ứng nền':'Tạm dừng hiệu ứng nền');if(paused){clear();stopDecorations()}}
  motion.addEventListener('click',()=>{paused=!paused;syncMotion();if(!paused)aim(w*.78,h*.3)});
  reduced.addEventListener?.('change',()=>{paused=reduced.matches;syncMotion();if(!paused)aim(w*.78,h*.3)});
  resize();syncMotion();if(!paused)aim(w*.77,h*.36);
