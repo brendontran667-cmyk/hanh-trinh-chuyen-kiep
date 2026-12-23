@@ -205,14 +205,50 @@
  }
  function drawFoot(i,side){
   const p=points[i],t=tangent(i),r=widthAt(i);
-  ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(t.y,t.x));ctx.scale(unit,side*unit);const base=r/unit*.7;
-  // Jointed jade leg, golden wrist and three delicate talons.
-  ctx.beginPath();ctx.moveTo(4,base);ctx.bezierCurveTo(2,base+6,-6,base+8,-12,base+17);ctx.quadraticCurveTo(-14,base+24,-5,base+27);ctx.lineTo(6,base+24);
-  ctx.strokeStyle='#ac7e38';ctx.lineWidth=8;ctx.lineCap='round';ctx.stroke();
-  ctx.strokeStyle='#315749';ctx.lineWidth=5.3;ctx.stroke();
-  ctx.strokeStyle='#f0d08b';ctx.lineWidth=1.4;
-  ctx.beginPath();ctx.moveTo(-8,base+24);ctx.quadraticCurveTo(-15,base+31,-12,base+35);ctx.moveTo(-2,base+25);ctx.quadraticCurveTo(0,base+34,5,base+34);ctx.moveTo(4,base+23);ctx.quadraticCurveTo(15,base+26,14,base+31);ctx.stroke();
-  ctx.restore();
+  ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(t.y,t.x));ctx.scale(unit,side*unit);
+  ctx.translate(0,r/unit*.65);
+  // One continuous silhouette joins the folded leg, palm and three splayed toes.
+  const jade=ctx.createLinearGradient(-20,5,14,48);
+  jade.addColorStop(0,'#69876a');jade.addColorStop(.48,'#3c634f');jade.addColorStop(1,'#244639');
+  ctx.beginPath();ctx.moveTo(8,-3);
+  ctx.bezierCurveTo(5,7,-5,11,-10,17);
+  ctx.bezierCurveTo(-14,21,-13,25,-8,28);
+  ctx.lineTo(2,33);ctx.quadraticCurveTo(9,30,14,34);
+  ctx.bezierCurveTo(22,34,28,37,27,43);
+  ctx.lineTo(23,47);ctx.quadraticCurveTo(24,40,14,40);
+  ctx.lineTo(10,40);ctx.quadraticCurveTo(16,48,11,54);
+  ctx.lineTo(6,56);ctx.quadraticCurveTo(10,50,5,45);
+  ctx.lineTo(2,42);ctx.quadraticCurveTo(-4,49,-11,49);
+  ctx.lineTo(-17,46);ctx.quadraticCurveTo(-8,47,-5,40);
+  ctx.lineTo(-7,37);ctx.quadraticCurveTo(-14,34,-17,39);
+  ctx.lineTo(-19,43);ctx.quadraticCurveTo(-22,35,-15,32);
+  ctx.bezierCurveTo(-24,27,-23,18,-18,12);
+  ctx.quadraticCurveTo(-11,3,-7,-3);ctx.closePath();
+  ctx.fillStyle=jade;ctx.fill();ctx.strokeStyle='#d4b170';ctx.lineWidth=1.15;ctx.stroke();
+  // Swept, pointed talons with a broad base seated in each toe.
+  ctx.fillStyle='#f1d69a';ctx.strokeStyle='#c4a161';ctx.lineWidth=.65;
+  for(const claw of [
+   [23,40,29,43,23,48,24,44,21,43],
+   [10,50,14,54,6,58,9,54,7,51],
+   [-10,45,-12,50,-19,45,-14,47,-12,43],
+   [-18,37,-22,40,-19,45,-18,41,-16,40]
+  ]){
+   const [x,y,cx,cy,tx,ty,bx,by,ex,ey]=claw;
+   ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(cx,cy,tx,ty);
+   ctx.quadraticCurveTo(bx,by,ex,ey);ctx.closePath();ctx.fill();ctx.stroke();
+  }
+  // Short creases define the knuckles without dividing the palm.
+  ctx.strokeStyle='#bfa26b';ctx.lineWidth=.75;ctx.beginPath();
+  ctx.moveTo(-14,14);ctx.quadraticCurveTo(-9,15,-8,19);
+  ctx.moveTo(-18,20);ctx.quadraticCurveTo(-13,20,-12,24);
+  ctx.moveTo(-16,27);ctx.quadraticCurveTo(-13,25,-10,27);
+  ctx.moveTo(-8,31);ctx.lineTo(-11,34);
+  ctx.moveTo(-3,34);ctx.lineTo(-6,37);
+  ctx.moveTo(1,37);ctx.quadraticCurveTo(5,35,8,37);
+  ctx.moveTo(14,36);ctx.lineTo(13,39);
+  ctx.moveTo(7,44);ctx.lineTo(10,43);
+  ctx.moveTo(-6,43);ctx.lineTo(-8,41);
+  ctx.stroke();ctx.restore();
  }
  function drawTail(){
   const i=points.length-1,p=points[i],t=tangent(i);
