@@ -33,10 +33,17 @@
   const hero=section.classList.contains('hero'),dark=section.classList.contains('dark'),enlightened=section.id==='dai-giac-ngo';
   if(hero||enlightened){
    layer.classList.add(hero?'hero-field':'enlightenment-field');
-   for(const name of ['wheel-light','wheel-ring']){const item=document.createElement('i');item.className=name;layer.append(item)}
+   const anchor=document.createElement('div');anchor.className='celestial-wheel';
+   for(const name of ['wheel-light','wheel-ring']){const item=document.createElement('i');item.className=name;anchor.append(item)}
+   layer.append(anchor);
   }
   const mist=document.createElement('i');mist.className='ambient-mist';layer.append(mist);
-  const count=hero?20:dark?9:6;
+  if(hero||dark||enlightened){
+   for(const name of ['cloud-far','cloud-near','cloud-veil']){
+    const cloud=document.createElement('i');cloud.className='celestial-cloud '+name;layer.append(cloud);
+   }
+  }
+  const count=hero?28:dark?12:6;
   for(let i=0;i<count;i++){
    const mote=document.createElement('i');mote.className='ambient-mote'+(i%4===0?' ambient-star':'');
    mote.style.setProperty('--x',((i*37+19)%93+3)+'%');mote.style.setProperty('--y',((i*23+17)%87+4)+'%');
@@ -46,6 +53,26 @@
   }
   section.prepend(layer);if(ambientObserver)ambientObserver.observe(section);else section.classList.add('ambient-visible','ambient-entered');
  }
+ // Match the halo to the painted wheel through picture source changes and cover cropping.
+ const heroImage=$('.hero-art img'),heroArt=$('.hero-art'),heroField=$('.hero-field');
+ function alignHeroWheel(){
+  if(!heroImage?.naturalWidth||!heroField)return;
+  const box=heroArt.getBoundingClientRect(),imageBox=heroImage.getBoundingClientRect();
+  const nw=heroImage.naturalWidth,nh=heroImage.naturalHeight;
+  const scale=Math.max(imageBox.width/nw,imageBox.height/nh);
+  const mobileArt=heroImage.currentSrc.includes('hero-mobile');
+  const position=getComputedStyle(heroImage).objectPosition.split(' ').map(parseFloat);
+  const ox=(imageBox.width-nw*scale)*(position[0]/100);
+  const oy=(imageBox.height-nh*scale)*(position[1]/100);
+  const cx=mobileArt?.512:.708,cy=mobileArt?.406:.402;
+  heroField.style.setProperty('--wheel-x',(imageBox.left-box.left+ox+nw*scale*cx)+'px');
+  heroField.style.setProperty('--wheel-y',(imageBox.top-box.top+oy+nh*scale*cy)+'px');
+  heroField.style.setProperty('--wheel-size',(nw*scale*(mobileArt?.68:.396))+'px');
+ }
+ heroImage?.addEventListener('load',alignHeroWheel);
+ if('ResizeObserver' in window&&heroArt)new ResizeObserver(alignHeroWheel).observe(heroArt);
+ else addEventListener('resize',alignHeroWheel,{passive:true});
+ alignHeroWheel();
  // A single reusable spotlight follows the pointer across a card; no repeated DOM allocations.
  const finePointer=matchMedia('(hover: hover) and (pointer: fine)');
  const cardGlow=document.createElement('span');cardGlow.className='card-glow';cardGlow.setAttribute('aria-hidden','true');
@@ -253,10 +280,28 @@
  function drawTail(){
   const i=points.length-1,p=points[i],t=tangent(i);
   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(t.y,t.x));ctx.scale(unit,unit);
-  const g=ctx.createLinearGradient(-39,0,5,0);g.addColorStop(0,'#e9c471');g.addColorStop(.55,'#557958');g.addColorStop(1,'#24473a');
-  ctx.beginPath();ctx.moveTo(3,0);ctx.bezierCurveTo(-7,-9,-21,-18,-30,-13);ctx.quadraticCurveTo(-23,-5,-39,0);ctx.quadraticCurveTo(-24,4,-30,12);ctx.bezierCurveTo(-16,15,-4,6,3,0);ctx.closePath();
-  ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#d6b36a';ctx.lineWidth=1.25;ctx.stroke();
-  ctx.beginPath();ctx.moveTo(-1,0);ctx.quadraticCurveTo(-19,-2,-33,0);ctx.strokeStyle='#efd293';ctx.lineWidth=.8;ctx.stroke();ctx.restore();
+  // A swept plume continues the spine into fine, curved flame-like tips.
+  const g=ctx.createLinearGradient(5,0,-74,6);
+  g.addColorStop(0,'#315746');g.addColorStop(.38,'#648464');g.addColorStop(.76,'#bcaa6e');g.addColorStop(1,'#f4d797');
+  ctx.beginPath();ctx.moveTo(5,0);
+  ctx.bezierCurveTo(-9,-2,-16,-13,-36,-18);
+  ctx.quadraticCurveTo(-32,-12,-27,-9);
+  ctx.quadraticCurveTo(-43,-17,-58,-12);
+  ctx.quadraticCurveTo(-48,-10,-46,-6);
+  ctx.quadraticCurveTo(-63,-6,-77,3);
+  ctx.quadraticCurveTo(-59,0,-49,5);
+  ctx.quadraticCurveTo(-54,10,-65,15);
+  ctx.quadraticCurveTo(-47,18,-33,10);
+  ctx.quadraticCurveTo(-36,17,-43,22);
+  ctx.bezierCurveTo(-19,18,-15,7,5,0);ctx.closePath();
+  ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#d9bb7b';ctx.lineWidth=.95;ctx.stroke();
+  ctx.strokeStyle='#f4dba2';ctx.lineWidth=.7;ctx.beginPath();
+  ctx.moveTo(0,0);ctx.bezierCurveTo(-22,-1,-37,-3,-67,3);
+  ctx.moveTo(-10,0);ctx.quadraticCurveTo(-21,-8,-30,-13);
+  ctx.moveTo(-19,-2);ctx.quadraticCurveTo(-33,-10,-49,-11);
+  ctx.moveTo(-15,2);ctx.quadraticCurveTo(-25,12,-36,17);
+  ctx.moveTo(-28,2);ctx.quadraticCurveTo(-41,11,-54,13);
+  ctx.stroke();ctx.restore();
  }
  function drawHead(){
   const head=points[0],t=tangent(0),angle=Math.atan2(t.y,t.x);
