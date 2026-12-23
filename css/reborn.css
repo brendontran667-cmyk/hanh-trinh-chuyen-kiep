@@ -353,3 +353,8 @@ dialog{border-radius:20px}
  .hero-field .ambient-mote:nth-of-type(n+12){display:none}
 }
 @media(prefers-reduced-motion:reduce){.celestial-cloud{display:none}}
+
+/* Center the enlightenment halo on the artwork in both split and stacked layouts. */
+.enlightenment-field .celestial-wheel{inset:auto;left:var(--wheel-x,50%);top:var(--wheel-y,50%);width:var(--wheel-size,50vw);aspect-ratio:1;transform:translate(-50%,-50%)}
+.enlightenment-field .wheel-ring{inset:0;left:0;top:0;right:auto;width:100%;opacity:.28}
+.enlightenment-field .wheel-light{inset:-18%;left:-18%;top:-18%;right:auto;width:136%;opacity:.28}
