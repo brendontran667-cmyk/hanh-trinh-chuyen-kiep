@@ -73,6 +73,21 @@
  if('ResizeObserver' in window&&heroArt)new ResizeObserver(alignHeroWheel).observe(heroArt);
  else addEventListener('resize',alignHeroWheel,{passive:true});
  alignHeroWheel();
+ // Keep the enlightenment halo centered on its artwork as the split layout stacks.
+ const enlightenment=$('#dai-giac-ngo'),buddhaArt=$('.buddha-art',enlightenment),enlightenmentField=$('.enlightenment-field',enlightenment);
+ function alignEnlightenmentWheel(){
+  if(!buddhaArt||!enlightenmentField)return;
+  const sectionBox=enlightenmentField.getBoundingClientRect(),artBox=buddhaArt.getBoundingClientRect();
+  enlightenmentField.style.setProperty('--wheel-x',(artBox.left-sectionBox.left+artBox.width/2)+'px');
+  enlightenmentField.style.setProperty('--wheel-y',(artBox.top-sectionBox.top+artBox.height/2)+'px');
+  enlightenmentField.style.setProperty('--wheel-size',(Math.max(artBox.width,artBox.height)*1.08)+'px');
+ }
+ if('ResizeObserver' in window&&enlightenment&&buddhaArt){
+  const enlightenmentObserver=new ResizeObserver(alignEnlightenmentWheel);
+  enlightenmentObserver.observe(enlightenment);enlightenmentObserver.observe(buddhaArt);
+ }else addEventListener('resize',alignEnlightenmentWheel,{passive:true});
+ $('.buddha-art>img')?.addEventListener('load',alignEnlightenmentWheel);
+ alignEnlightenmentWheel();
  // A single reusable spotlight follows the pointer across a card; no repeated DOM allocations.
  const finePointer=matchMedia('(hover: hover) and (pointer: fine)');
  const cardGlow=document.createElement('span');cardGlow.className='card-glow';cardGlow.setAttribute('aria-hidden','true');
